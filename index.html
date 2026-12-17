@@ -459,7 +459,6 @@ footer .logo{font-size:20px;color:var(--ink)}
       <a href="#people" class="nav-hide">인물</a>
       <a href="#seen" class="nav-seen">최근 본<span class="n" id="seenCount" hidden>0</span></a>
       <a href="#request" class="cta">제보</a>
-      <a href="#admin" class="adm" id="admLink" hidden>관리<span class="n" id="repCount" hidden>0</span></a>
     </nav>
   </div>
 </header>
@@ -605,131 +604,6 @@ footer .logo{font-size:20px;color:var(--ink)}
   <div class="all-row" id="allMore"></div>
 </main>
 
-<main class="wrap" id="admin" hidden>
-  <div class="adm-head">
-    <h1>관리자</h1>
-    <p>여기서 등록한 프로그램과 아이템이 사이트에 바로 보여요. 이 화면과 제보함은 관리자만 열 수 있어요.</p>
-  </div>
-  <div class="card" id="login" style="max-width:520px;margin-block:8px 48px" hidden>
-    <h2>관리자 로그인</h2>
-    <p class="note" style="font-size:15px">비밀번호를 아직 정하지 않았다면 아래 "메일로 로그인 링크 받기"로 들어간 뒤, 관리자 화면에서 비밀번호를 정해 주세요.</p>
-    <form id="loginForm">
-      <label for="loginEmail">이메일<input id="loginEmail" type="email" required autocomplete="username"></label>
-      <label for="loginPw">비밀번호<input id="loginPw" type="password" autocomplete="current-password"></label>
-      <div class="btns">
-        <button class="primary" type="submit">로그인</button>
-        <button class="ghost" type="button" id="loginLink">메일로 로그인 링크 받기</button>
-      </div>
-    </form>
-    <p class="note" id="loginNote" role="status"></p>
-  </div>
-  <div id="admBody" hidden>
-  <div class="btns" style="justify-content:flex-end">
-    <button class="ghost" type="button" id="pwToggle">비밀번호 설정</button>
-    <button class="ghost" type="button" id="logout">로그아웃</button>
-  </div>
-  <form class="card" id="pwForm" style="max-width:520px;margin-top:12px" hidden>
-    <h2>비밀번호 설정</h2>
-    <p class="note" style="font-size:15px">다음부터는 메일 없이 이메일과 비밀번호로 바로 로그인할 수 있어요. 8자 이상으로 정해 주세요.</p>
-    <input type="text" autocomplete="username" id="pwUser" hidden>
-    <label for="pwNew">새 비밀번호<input id="pwNew" type="password" minlength="8" required autocomplete="new-password"></label>
-    <label for="pwNew2">한 번 더<input id="pwNew2" type="password" minlength="8" required autocomplete="new-password"></label>
-    <button class="primary" type="submit">저장</button>
-  </form>
-  <div class="adm-tabs" id="admTabs">
-    <button class="chip" data-tab="items" aria-pressed="true">아이템</button>
-    <button class="chip" data-tab="shows" aria-pressed="false">프로그램</button>
-    <button class="chip" data-tab="people" aria-pressed="false">인물</button>
-    <button class="chip" data-tab="reports" aria-pressed="false">제보함<span class="n" id="repCount2" hidden>0</span></button>
-  </div>
-
-  <div class="panel" data-panel="items">
-    <div class="card">
-      <h2 id="iFormTitle">아이템 등록</h2>
-      <form id="iForm">
-        <label for="iUrl">대표 구매 링크 (W컨셉이면 가격을 매일 자동 확인해요)</label>
-        <div class="fetchrow"><input id="iUrl" type="url" maxlength="600" placeholder="https:// 상품 링크를 붙이고 오른쪽 버튼을 누르세요"><button type="button" class="ghost" id="iFetch">링크로 불러오기</button></div>
-        <label for="iShop">판매처<input id="iShop" maxlength="20" list="shopNames" placeholder="링크를 넣으면 자동으로 채워요 · 직접 입력하거나 골라도 돼요"></label>
-        <p class="note" id="iFetchNote">링크를 붙이고 불러오기를 누르면 브랜드·상품명·가격·분류·이미지를 채워요. 인물·프로그램·회차는 직접 골라 주세요.</p>
-        <div class="row">
-          <label for="iBrand">브랜드 *<input id="iBrand" required maxlength="60"></label>
-          <label for="iName">상품명 *<input id="iName" required maxlength="120"></label>
-        </div>
-        <div class="row">
-          <label for="iCat">분류 *<select id="iCat" required></select></label>
-          <label for="iPrice">가격 (원)<input id="iPrice" type="number" min="0" step="1" placeholder="모르면 비워두기"></label>
-        </div>
-        <div class="row">
-          <label for="iShow">프로그램<input id="iShow" maxlength="80" list="showOptions" placeholder="없으면 비워 두기 (행사·화보·SNS)"></label>
-          <label for="iPlat">플랫폼<select id="iPlat"></select></label>
-        </div>
-        <p class="note" id="iShowNote">처음 입력하는 프로그램은 저장할 때 자동으로 추가돼요.</p>
-        <label for="iPerson">인물 *<input id="iPerson" required maxlength="40" list="personList" placeholder="목록에서 고르거나 새 이름 입력"></label>
-        <p class="note" id="iPersonNote">목록에서 고르거나 새 이름을 쓰면 인물로 추가돼요.</p>
-        <label for="iEp">회차 · 상황<input id="iEp" maxlength="100" placeholder="예: 12화, 유튜브 영상 제목, 듀베티카 브랜드 행사"></label>
-        <label for="iVerify">확인 상태 *<select id="iVerify" required>
-          <option value="official">동일 제품 — 방송에 나온 것과 같은 제품이 확실해요</option>
-          <option value="similar">비슷한 제품 — 비슷한 제품을 찾았어요</option>
-          <option value="guess" selected>확인 중 — 아직 확인하고 있어요</option>
-        </select></label>
-        <label for="iScene">장면 설명<textarea id="iScene" maxlength="600" placeholder="어느 장면에서 어떻게 입었는지"></textarea></label>
-        <label class="laff" style="font-weight:500"><input type="checkbox" id="iAff"> 대표 링크가 내 제휴 링크예요 (내 쿠팡 파트너스 등일 때만)</label>
-        <fieldset class="links"><legend>다른 구매처 (최대 5개 · 가격은 매일 자동 확인, 안 되는 쇼핑몰은 직접 입력)</legend>
-          <div id="iLinks"></div>
-          <button type="button" class="ghost" id="iAddLink">구매처 추가</button>
-        </fieldset>
-        <label for="iImg">상품 이미지<input id="iImg" type="file" accept="image/*"></label>
-        <div class="curimg" id="iCur" hidden></div>
-        <p class="note rep-note" id="iRepNote" hidden>제보함의 제보로 등록 중이에요. 저장하면 그 제보는 제보함에서 자동으로 빠져요.</p>
-        <label class="laff keep" style="font-weight:500"><input type="checkbox" id="iKeep"> 다음 아이템도 같은 프로그램·회차·인물로 (등록 후 상품 칸만 비워요)</label>
-        <div class="btns">
-          <button class="primary" type="submit" id="iSubmit">등록하기</button>
-          <button class="ghost" type="button" id="iCancel" hidden>수정 취소</button>
-        </div>
-      </form>
-      <datalist id="personList"></datalist>
-      <datalist id="showOptions"></datalist>
-      <datalist id="shopNames"></datalist>
-    </div>
-    <div class="alist-wrap">
-      <input id="iListQ" type="search" placeholder="등록한 아이템 찾기 (브랜드·상품명·인물·프로그램)" aria-label="등록한 아이템 찾기" autocomplete="off">
-      <p class="note" id="iListCount"></p>
-      <div class="alist" id="iList"></div>
-    </div>
-  </div>
-
-  <div class="panel" data-panel="shows" hidden>
-    <div class="card">
-      <h2 id="sFormTitle">프로그램 등록</h2>
-      <form id="sForm">
-        <label for="sTitle">프로그램명 *<input id="sTitle" required maxlength="80"></label>
-        <div class="row">
-          <label for="sPlat">플랫폼 *<select id="sPlat" required></select></label>
-          <label for="sEp">최신 회차 (제목)<input id="sEp" maxlength="100" placeholder="예: 12화 또는 영상 제목"></label>
-        </div>
-        <label for="sImg">포스터 이미지<input id="sImg" type="file" accept="image/*"></label>
-        <div class="curimg" id="sCur" hidden></div>
-        <div class="btns">
-          <button class="primary" type="submit" id="sSubmit">등록하기</button>
-          <button class="ghost" type="button" id="sCancel" hidden>수정 취소</button>
-        </div>
-      </form>
-    </div>
-    <div class="alist" id="sList"></div>
-  </div>
-
-  <div class="panel" data-panel="people" hidden style="grid-template-columns:1fr">
-    <p class="note" style="font-size:15px;margin:0">이름을 고치면 그 인물의 아이템이 모두 함께 바뀌어요. 이미 있는 이름으로 고치면 두 인물이 하나로 합쳐져요.</p>
-    <div class="alist" id="pList"></div>
-  </div>
-
-  <div class="panel" data-panel="reports" hidden style="grid-template-columns:1fr">
-    <div class="alist" id="rList"></div>
-  </div>
-
-  </div>
-</main>
-
 <footer class="wrap">
   <span class="logo">어디꺼<b>야?</b></span>
   <span>아이템 정보는 방송 화면을 보고 찾은 것이라 틀릴 수 있어요. </span>
@@ -740,29 +614,6 @@ footer .logo{font-size:20px;color:var(--ink)}
 </footer>
 
 <div class="ov" id="ov" hidden></div>
-<dialog class="pdlg" id="postDlg" aria-labelledby="pdHead">
-  <form method="dialog" class="pd-top"><div><h2 id="pdHead">블로그·인스타 글</h2><p class="note" id="pdName"></p></div><button class="ghost">닫기</button></form>
-  <section>
-    <h3>네이버 블로그</h3>
-    <label>제목<span class="pd-row"><input id="pdTitle" readonly><button type="button" class="ghost" data-pcopy="title">복사</button></span></label>
-    <div class="pd-lab">본문 <button type="button" class="primary pd-sm" data-pcopy="body">본문 복사</button></div>
-    <div class="pd-body" id="pdBody"></div>
-    <p class="note">글쓰기 화면에 붙여 넣은 뒤, <b>📷 자리에 방송 캡처</b>를 넣고 그 줄은 지워 주세요. 출처 문구는 그대로 두세요.</p>
-    <label>태그<span class="pd-row"><input id="pdTags" readonly><button type="button" class="ghost" data-pcopy="tags">복사</button></span></label>
-  </section>
-  <section>
-    <h3>인스타그램</h3>
-    <div class="pd-lab">캡션 <button type="button" class="primary pd-sm" data-pcopy="cap">캡션 복사</button></div>
-    <textarea id="pdCap" rows="9" readonly></textarea>
-    <p class="note">첫 장에 방송 캡처, 둘째 장에 아래 인스타 카드를 넣어 주세요.</p>
-  </section>
-  <div class="pd-imgs">
-    <a class="ghost" id="pdOg" target="_blank" rel="noopener" download>블로그용 상품 카드 (가로)</a>
-    <a class="ghost" id="pdInsta" target="_blank" rel="noopener" download>인스타 카드 (1080×1350)</a>
-    <p class="note" id="pdNoImg" hidden>상품 사진이 없어 카드 이미지를 만들지 않았어요.</p>
-    <p class="note">새로 등록한 아이템은 1시간쯤 뒤에 카드 이미지가 생겨요.</p>
-  </div>
-</dialog>
 <div class="toast" id="toast" hidden role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
