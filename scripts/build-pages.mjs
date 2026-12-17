@@ -109,12 +109,8 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:3
 .vf{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
 .vf-official{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.vf-similar{border-color:var(--accent);color:var(--accent)}
 dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:16px 0}dt{color:var(--muted)}dd{margin:0}dd a{text-underline-offset:3px}
-.scene{background:rgba(0,0,0,.25);border-radius:8px;padding:12px 14px;margin:0 0 16px}
 .buys{display:flex;flex-wrap:wrap;gap:8px}.btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 20px;border-radius:999px;text-decoration:none;font-weight:700;border:1px solid var(--line)}
 .btn.main{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.btn small{font-weight:500;font-size:11px}.btn .low{background:#9CCBA8;color:#10261a;font-weight:700;padding:1px 6px;border-radius:999px}
-.more{grid-column:1/-1;border-top:1px solid var(--line);padding-top:24px}.more h2{font-size:20px;margin:0 0 12px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px}.grid a{text-decoration:none;display:grid;gap:4px;font-size:14px}
-.grid .t{aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--surface)}.grid img{width:100%;height:100%;object-fit:cover}
 footer.wrap{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding-block:24px 40px;display:grid;gap:4px}
 footer nav{display:flex;flex-wrap:wrap;gap:4px 14px;margin-bottom:6px}footer nav a{color:var(--ink)}
 /* 목록 페이지(인물·프로그램·분류) */
@@ -136,7 +132,20 @@ h1 small{font-size:16px;font-weight:500;color:var(--muted);margin-left:6px}
 .hub{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
 .hub a{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 12px;text-decoration:none;display:grid;gap:2px;text-align:center}
 .hub a b{font-size:15px}.hub a span{font-size:12px;color:var(--muted)}
-@media (max-width:700px){main.wrap{grid-template-columns:1fr}h1{font-size:24px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}.hub{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}`;
+/* 아이템 페이지 아래쪽: 설명·자주 묻는 질문·관련 아이템 */
+.sec{grid-column:1/-1;border-top:1px solid var(--line);padding-top:24px;min-width:0}.sec h2{font-size:20px;line-height:1.4;margin:0 0 12px}
+.sec h2 a{text-decoration:none}.sec h2 a:hover{text-decoration:underline}.sec p{margin:0 0 8px;max-width:62ch}
+/* 아이템 페이지: 질문에 답하는 글 */
+main.art{display:block;max-width:760px;padding-block:24px 40px}
+.art h1{font-family:"Noto Serif KR",Georgia,serif;font-size:38px;line-height:1.3;margin:6px 0 14px;text-wrap:balance}
+.art .ans{font-size:18px;line-height:1.75;margin:0 0 24px}.art .ans b{color:var(--accent)}
+.prod{display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px;background:var(--surface);border-radius:14px;padding:16px;align-items:center}
+.prod .img{background:var(--bg)}.prod .pn{font-size:20px;font-weight:700;line-height:1.4;margin:4px 0 8px}.prod .buys{margin-top:14px}
+.art .sec{margin-top:32px}.art dl.spec{margin:0;gap:0;grid-template-columns:110px 1fr}.spec dt,.spec dd{padding:10px 0;border-bottom:1px solid var(--line)}
+.art details{border-bottom:1px solid var(--line)}.art summary{cursor:pointer;font-weight:700;padding:13px 0}.art details p{color:var(--muted);padding-bottom:8px}
+.row{display:grid;grid-auto-flow:column;grid-auto-columns:150px;gap:14px;overflow-x:auto;padding-bottom:10px}
+@media (max-width:700px){.art h1{font-size:30px}.art .ans{font-size:17px}.prod{grid-template-columns:1fr}
+main.wrap{grid-template-columns:1fr}h1{font-size:24px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}.hub{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}`;
 
 const FOOT = `<footer class="wrap">
   <nav aria-label="모아 보기"><a href="${BASE}/people/">인물별 아이템</a><a href="${BASE}/shows/">프로그램별 아이템</a><a href="${BASE}/category/">분류별 아이템</a></nav>
@@ -186,7 +195,61 @@ ${GC_TAG}
 }
 
 // ---- 4) 아이템 페이지 ----
-function itemPage(it, others) {
+// 목록 카드와 위치 표시 (아이템·목록 페이지가 같이 써요)
+const card = it => {
+  const s = showOf(it.show_id);
+  return `<a class="card" href="${itemUrl(it)}"><div class="t">${httpUrl(it.image_url) ? `<img src="${esc(it.image_url)}" alt="${esc(it.brand + " " + it.name)}" loading="lazy">` : `<span>${esc(CATS[it.cat] || "")}</span>`}</div>
+  <span class="cb">${esc(it.brand)} <span class="vf vf-${esc(it.verify || "guess")}">${VERIFY[it.verify] || "확인 중"}</span></span><span class="cn">${esc(it.name)}</span>${priceHtml(it) ? `<span class="cp">${priceHtml(it)}</span>` : ""}<span class="cw">${esc([it.person, s.title].filter(Boolean).join(" · "))}</span></a>`;
+};
+const crumb = (...parts) => `<p class="crumb"><a href="${BASE}/">홈</a>${parts.map(([t, u]) => ` / ${u ? `<a href="${u}">${esc(t)}</a>` : esc(t)}`).join("")}</p>`;
+// 등록된 정보(방송·인물·브랜드·가격·구매처)로만 문장을 만들어요. 모르는 내용은 쓰지 않아요.
+const FASHION = ["top", "outer", "bottom", "dress", "bag", "hat", "shoes", "jewelry"];
+const hasBatchim = w => { const c = String(w || "").trim().slice(-1).charCodeAt(0); return c >= 0xac00 && c <= 0xd7a3 ? (c - 0xac00) % 28 > 0 : null; };
+const josa = (w, a, b) => { const h = hasBatchim(w); return w + (h === null ? `${a}(${b})` : h ? a : b); };
+const SAME = {
+  official: "네, 방송에 나온 것과 같은 제품으로 확인했어요.",
+  similar: "아니요. 똑같은 제품은 찾지 못해서 가장 비슷한 제품을 골랐어요.",
+  guess: "아직 확인하고 있어요. 확실해지면 이 페이지를 고쳐 둘게요.",
+};
+function itemText(it) {
+  const s = showOf(it.show_id), { links, priced, min, off } = buyInfo(it);
+  const cat = CATS[it.cat] || "아이템", ep = String(it.ep || "").trim(), full = `${it.brand} ${it.name}`.trim();
+  const place = s.title ? [s.title, ep.length <= 16 ? ep : ""].filter(Boolean).join(" ") : it.platform && it.platform !== "기타" ? it.platform : "";
+  const subject = FASHION.includes(it.cat)
+    ? `${place ? place + "에서 " : ""}${it.person ? josa(it.person, "이", "가") + " " : ""}착용한 ${cat}`
+    : `${place ? place + "에 나온 " : "방송에 나온 "}${it.person ? it.person + "의 " : ""}${cat}`;
+  const answer = it.verify === "official" ? [josa(subject, "은", "는") + " ", full, " 제품이에요."]
+    : it.verify === "similar" ? [josa(subject, "과", "와") + " 비슷한 제품은 ", full, ""]
+    : [josa(subject, "은", "는") + " ", full, " 제품으로 보고 확인하고 있어요."];
+  if (it.verify === "similar") answer[2] = " 제품이에요. 똑같은 제품은 아직 찾지 못했어요.";
+  const when = it.price_checked_at ? `${md(it.price_checked_at)} 확인한 가격이에요.` : "등록할 때 가격이라 지금은 다를 수 있어요.";
+  const low = priced.find(l => l.price === min);
+  let price = "";
+  if (low) {
+    price = priced.length > 1 ? `구매처 ${priced.length}곳 중 ${josa(low.shop, "이", "가")} ${won(min)}으로 가장 저렴해요.` : `${low.shop}에서 ${won(min)}이에요.`;
+    if (off && low.main) price += ` 정가 ${won(it.list_price)}에서 ${off}% 할인된 가격이에요.`;
+    if (it.coupon_price && it.coupon_price < it.price) price += ` ${mainShop(it)} 쿠폰을 쓰면 최대 ${won(it.coupon_price)}까지 내려가요.`;
+    price += " " + when;
+  }
+  const shops = [...new Set(links.map(l => l.shop))];
+  const qa = [
+    price && ["가격은 얼마예요?", price],
+    shops.length && ["어디서 살 수 있어요?", `${shops.join(", ")}에서 살 수 있어요. 품절이거나 가격이 바뀌었을 수 있으니 판매처에서 확인해 주세요.`],
+    ["방송에 나온 것과 똑같은 제품이에요?", SAME[it.verify] || SAME.guess],
+  ].filter(Boolean);
+  return { cat, answer, qa, h1: `${[it.person, cat].filter(Boolean).join(" ")}, 어디 거?` };
+}
+// 관련 아이템: 같은 인물 → 같은 프로그램 → 같은 분류 순서로, 겹치지 않게. 적으면 새 아이템으로 채워요.
+function related(it) {
+  const s = showOf(it.show_id), used = new Set([it.id]), out = [];
+  const add = (title, url, test, n) => { const l = items.filter(o => !used.has(o.id) && test(o)).slice(0, n); l.forEach(o => used.add(o.id)); if (l.length) out.push({ title, url, list: l }); };
+  if (it.person) add(`${it.person}의 다른 아이템`, personUrl(it.person), o => (it.person_id ? o.person_id === it.person_id : o.person === it.person), 6);
+  if (s.title) add(`${s.title}에 나온 다른 아이템`, showUrl(s), o => o.show_id === s.id, 6);
+  if (CATS[it.cat]) add(`방송에 나온 다른 ${CATS[it.cat]}`, catUrl(it.cat), o => o.cat === it.cat, 6);
+  if (used.size < 5) add("새로 올라온 아이템", `${BASE}/`, () => true, 5 - used.size + 1);
+  return out;
+}
+function itemPage(it) {
   const s = showOf(it.show_id);
   const url = itemUrl(it);
   const scene = [s.title || it.platform, it.ep].filter(Boolean).join(" "); // 프로그램이 없으면 아이템의 플랫폼(행사·포토콜 등)
@@ -204,27 +267,25 @@ function itemPage(it, others) {
       : { "@type": "Offer", price: min, priceCurrency: "KRW", url: priced[0].url, availability: "https://schema.org/InStock" }) : undefined,
   };
   const sUrl = showUrl(s);
-  const body = `
-  <div class="img">${httpUrl(it.image_url) ? `<img src="${esc(it.image_url)}" alt="${esc(it.brand + " " + it.name)}">` : `<span>${esc(CATS[it.cat] || "")}</span>`}</div>
-  <div>
-    <div class="br">${esc(it.brand)} <span class="vf vf-${esc(it.verify || "guess")}">${VERIFY[it.verify] || "확인 중"}</span></div>
-    <h1>${esc(it.name)}</h1>
-    <p class="note">${esc([scene, it.person].filter(Boolean).join(" "))} ${esc(cat)} 정보</p>
-    ${mainIsLowest ? `<div class="pr">${off ? `<s class="was">${won(it.list_price)}</s> <span class="off">${off}%</span> ` : ""}${won(it.price)}</div>` : min !== null ? `<div class="pr"><span class="off">최저</span> ${won(min)}</div>` : ""}
-    ${it.coupon_price && it.coupon_price < it.price ? `<p class="note">${esc(mainShop(it))} 쿠폰 적용 시 최대 ${won(it.coupon_price)}</p>` : ""}
-    <p class="note">${it.price_checked_at ? `${md(it.price_checked_at)} 판매처 기준 · 가격은 바뀔 수 있어요` : "등록할 때 가격이에요. 판매처에서 확인해 주세요"}</p>
-    <dl>
-      <dt>인물</dt><dd>${it.person ? `<a href="${personUrl(it.person)}">${esc(it.person)}</a>` : ""}</dd>
-      ${scene ? `<dt>${s.title ? "프로그램" : "어디서"}</dt><dd>${sUrl ? `<a href="${sUrl}">${esc(s.title)}</a>${it.ep ? " " + esc(it.ep) : ""}` : esc(scene)}</dd>` : ""}
-      ${s.platform ? `<dt>플랫폼</dt><dd>${esc(s.platform)}</dd>` : ""}
-      <dt>분류</dt><dd>${CATS[it.cat] ? `<a href="${catUrl(it.cat)}">${esc(CATS[it.cat])}</a>` : ""}</dd>
-    </dl>
-    ${it.scene ? `<p class="scene">${esc(it.scene)}</p>` : ""}
-    ${links.length ? `<div class="buys">${links.map(l => `<a class="btn${l.main ? " main" : ""}" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer${l.aff ? " sponsored" : ""}">${esc(l.shop)}${l.price !== null ? ` ${won(l.price)}` : " 보기"}${l.lowest ? ' <small class="low">최저가</small>' : ""}${l.aff ? " <small>제휴</small>" : ""}</a>`).join("")}</div>` : `<p class="note">구매처 정보가 아직 없어요.</p>`}
-    ${links.some(l => l.aff) ? `<p class="note">‘제휴’ 링크로 구매하면 어디꺼야?가 수수료를 받을 수 있어요.</p>` : ""}
-    <p style="margin-top:20px"><a class="btn" href="${BASE}/">어디꺼야?에서 다른 아이템 보기</a></p>
-  </div>
-  ${others.length ? `<section class="more"><h2><a href="${personUrl(it.person)}">${esc(it.person)}의 다른 아이템</a></h2><div class="grid">${others.map(o => `<a href="${itemUrl(o)}"><div class="t">${httpUrl(o.image_url) ? `<img src="${esc(o.image_url)}" alt="" loading="lazy">` : ""}</div><b>${esc(o.brand)}</b><span>${esc(o.name)}</span></a>`).join("")}</div></section>` : ""}`;
+  const T = itemText(it), rel = related(it);
+  const buys = links.length ? `<div class="buys">${links.map(l => `<a class="btn${l.main ? " main" : ""}" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer${l.aff ? " sponsored" : ""}">${esc(l.shop)}${l.price !== null ? ` ${won(l.price)}` : " 보기"}${l.lowest ? ' <small class="low">최저가</small>' : ""}${l.aff ? " <small>제휴</small>" : ""}</a>`).join("")}</div>${links.some(l => l.aff) ? `<p class="note">‘제휴’ 링크로 구매하면 어디꺼야?가 수수료를 받을 수 있어요.</p>` : ""}` : `<p class="note">구매처 정보가 아직 없어요.</p>`;
+  const photo = `<div class="img">${httpUrl(it.image_url) ? `<img src="${esc(it.image_url)}" alt="${esc([it.person, cat, it.brand, it.name].filter(Boolean).join(" "))}">` : `<span>${esc(cat)}</span>`}</div>`;
+  const badge = `<div class="br">${esc(it.brand)} <span class="vf vf-${esc(it.verify || "guess")}">${VERIFY[it.verify] || "확인 중"}</span></div>`;
+  const answer = `${esc(T.answer[0])}<b>${esc(T.answer[1])}</b>${esc(T.answer[2])}`;
+  const relHtml = rel.map(g => `<section class="sec"><h2><a href="${g.url}">${esc(g.title)} ›</a></h2><div class="row">${g.list.map(card).join("")}</div></section>`).join("");
+  const body = `${crumb(...[s.title && [s.title, sUrl], it.person && [it.person, personUrl(it.person)], [cat || "아이템"]].filter(Boolean))}
+  <h1>${esc(T.h1)}</h1>
+  <p class="ans">${answer}</p>
+  <div class="prod">${photo}<div>${badge}<div class="pn">${esc(it.name)}</div>${priceHtml(it) ? `<div class="pr">${priceHtml(it)}</div>` : ""}${buys}</div></div>
+  ${it.scene ? `<section class="sec"><h2>어떤 장면이었나요?</h2><p>${esc(it.scene)}</p></section>` : ""}
+  <section class="sec"><h2>제품 정보</h2><dl class="spec">
+    <dt>브랜드</dt><dd>${esc(it.brand)}</dd><dt>제품명</dt><dd>${esc(it.name)}</dd>
+    ${cat ? `<dt>분류</dt><dd><a href="${catUrl(it.cat)}">${esc(cat)}</a></dd>` : ""}
+    ${it.person ? `<dt>인물</dt><dd><a href="${personUrl(it.person)}">${esc(it.person)}</a></dd>` : ""}
+    ${scene ? `<dt>${s.title ? "프로그램" : "어디서"}</dt><dd>${sUrl ? `<a href="${sUrl}">${esc(s.title)}</a>${it.ep ? " " + esc(it.ep) : ""}${s.platform ? ` (${esc(s.platform)})` : ""}` : esc(scene)}</dd>` : ""}
+  </dl></section>
+  <section class="sec"><h2>자주 묻는 질문</h2>${T.qa.map(([q, a], i) => `<details${i ? "" : " open"}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</section>
+  ${relHtml}`;
   const og = httpUrl(it.image_url);
   if (og) {
     const low = priced.find(l => l.price === min);
@@ -235,7 +296,7 @@ function itemPage(it, others) {
     ogJobs.push({ dir: `item/${short(it.id)}`, fallback: it.image_url, html: itemCard(card) });
     instaJobs.push({ dir: `item/${short(it.id)}`, html: instaCard(card) });
   }
-  return page({ title, desc, url, image: og ? it.image_url : "", og, ogType: "product", ld, body });
+  return page({ title, desc, url, image: og ? it.image_url : "", og, ogType: "product", ld, body, mainClass: "art" });
 }
 
 const seen = new Set();
@@ -245,22 +306,15 @@ for (const it of items) {
   if (seen.has(k)) continue; // 앞 8자리가 겹치는 일은 거의 없지만, 겹치면 먼저 만든 것만
   seen.add(k);
   pageItems.push(it);
-  const others = items.filter(o => o.id !== it.id && (o.person_id ? o.person_id === it.person_id : o.person === it.person)).slice(0, 8);
   await mkdir(`${OUT}/item/${k}`, { recursive: true });
-  await writeFile(`${OUT}/item/${k}/index.html`, itemPage(it, others));
+  await writeFile(`${OUT}/item/${k}/index.html`, itemPage(it));
 }
 
 // ---- 5) 목록 페이지: 인물·프로그램·분류 ----
-const card = it => {
-  const s = showOf(it.show_id);
-  return `<a class="card" href="${itemUrl(it)}"><div class="t">${httpUrl(it.image_url) ? `<img src="${esc(it.image_url)}" alt="${esc(it.brand + " " + it.name)}" loading="lazy">` : `<span>${esc(CATS[it.cat] || "")}</span>`}</div>
-  <span class="cb">${esc(it.brand)} <span class="vf vf-${esc(it.verify || "guess")}">${VERIFY[it.verify] || "확인 중"}</span></span><span class="cn">${esc(it.name)}</span>${priceHtml(it) ? `<span class="cp">${priceHtml(it)}</span>` : ""}<span class="cw">${esc([it.person, s.title].filter(Boolean).join(" · "))}</span></a>`;
-};
 const listLd = (name, url, list) => ({
   "@context": "https://schema.org", "@type": "CollectionPage", name, url,
   mainEntity: { "@type": "ItemList", numberOfItems: list.length, itemListElement: list.slice(0, 50).map((it, i) => ({ "@type": "ListItem", position: i + 1, url: itemUrl(it), name: `${it.brand} ${it.name}` })) },
 });
-const crumb = (...parts) => `<p class="crumb"><a href="${BASE}/">홈</a>${parts.map(([t, u]) => ` / ${u ? `<a href="${u}">${esc(t)}</a>` : esc(t)}`).join("")}</p>`;
 const firstImage = list => (list.find(it => httpUrl(it.image_url)) || {}).image_url || "";
 const top = (arr, n) => [...arr.entries()].sort((a, b) => b[1] - a[1]).slice(0, n);
 const latest = list => list.reduce((m, it) => (String(it.updated_at || it.created_at) > m ? String(it.updated_at || it.created_at) : m), "");
@@ -287,7 +341,7 @@ for (const [k, { name, list }] of byPerson) {
   const pImgs = list.map(it => it.image_url).filter(httpUrl);
   if (pImgs.length) ogJobs.push({ dir: `people/${k}`, fallback: pImgs[0], html: groupCard({ kind: "인물", title: name, count: list.length, sub: showNames.join(" · "), images: pImgs }) });
   await save(`people/${k}`, page({ title, desc, url, image: firstImage(list), og: pImgs.length > 0, ld: listLd(`${name}의 아이템`, url, list), body, mainClass: "list" }));
-  sitemap.push([url, day(latest(list))]);
+  if (list.length > 1) sitemap.push([url, day(latest(list))]); // 아이템 1개짜리 모음은 아이템 페이지와 내용이 겹쳐서 사이트맵에서 빼요
 }
 
 // 프로그램
@@ -310,7 +364,7 @@ for (const s of shows) {
   const sImgs = list.map(it => it.image_url).filter(httpUrl);
   if (sImgs.length) ogJobs.push({ dir: `shows/${showSlug.get(s.id)}`, fallback: httpUrl(s.poster_url) ? s.poster_url : sImgs[0], html: groupCard({ kind: "프로그램", title: s.title, count: list.length, sub: names.join(" · "), images: sImgs }) });
   await save(`shows/${showSlug.get(s.id)}`, page({ title, desc, url, image: httpUrl(s.poster_url) ? s.poster_url : firstImage(list), og: sImgs.length > 0, ld: listLd(`${s.title} 아이템`, url, list), body, mainClass: "list" }));
-  sitemap.push([url, day(latest(list))]);
+  if (list.length > 1) sitemap.push([url, day(latest(list))]); // 아이템 1개짜리 모음은 아이템 페이지와 내용이 겹쳐서 사이트맵에서 빼요
 }
 
 // 분류
@@ -329,7 +383,7 @@ for (const [c, list] of byCat) {
   <div class="chips">${Object.entries(CATS).filter(([k]) => byCat.has(k)).map(([k, v]) => `<a href="${catUrl(k)}"${k === c ? ' aria-current="page" style="background:var(--accent);color:var(--accent-ink);border-color:var(--accent)"' : ""}>${esc(v)}<small>${byCat.get(k).length}</small></a>`).join("")}</div>
   <div class="cards">${list.map(card).join("")}</div>`;
   await save(`category/${c}`, page({ title, desc, url, image: firstImage(list), ld: listLd(`방송에 나온 ${name}`, url, list), body, mainClass: "list" }));
-  sitemap.push([url, day(latest(list))]);
+  if (list.length > 1) sitemap.push([url, day(latest(list))]); // 아이템 1개짜리 모음은 아이템 페이지와 내용이 겹쳐서 사이트맵에서 빼요
 }
 
 // 모음 페이지
@@ -387,6 +441,10 @@ const pre = pageItems.slice(0, 20).map(it => {
 let home = idx.replaceAll("__SITE_URL__", BASE).replace('src="app.js"', `src="app.js?v=${ver}"`);
 if (pre) home = home.replace('<div class="items hrail" id="itemGrid"></div>', `<div class="items hrail" id="itemGrid">${pre}</div>`)
   .replace('<p id="itemsSub"></p>', `<p id="itemsSub">아이템 ${pageItems.length}개</p>`);
+// 첫 화면 맨 아래에 프로그램·인물 페이지로 바로 가는 링크를 넣어요 — 검색 로봇이 안쪽 페이지를 찾기 쉽게
+const footLinks = (label, list) => list.length ? `<span class="foot-links">${label}: ${list.slice(0, 12).map(([n, u]) => `<a href="${u}">${esc(n)}</a>`).join(" · ")}</span>` : "";
+home = home.replace("<!--바로가기-->", footLinks("프로그램", [...byShow].sort((a, b) => b[1].length - a[1].length).map(([id]) => [showOf(id).title, showUrl(showOf(id))])) +
+  footLinks("인물", [...byPerson.values()].sort((a, b) => b.list.length - a.list.length).map(p => [p.name, personUrl(p.name)])));
 await writeFile(`${OUT}/index.html`, home);
 
 console.log(`아이템 ${pageItems.length}개, 인물 ${byPerson.size}명, 프로그램 ${byShow.size}개, 분류 ${byCat.size}개 페이지와 사이트맵 주소 ${urls.length}개를 만들었어요.`);
