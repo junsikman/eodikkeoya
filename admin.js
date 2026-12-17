@@ -44,6 +44,12 @@
 
   <div class="panel" data-panel="items">
     <div class="card">
+      <form id="pasteForm" class="paste">
+        <label for="pasteText">착장 글로 채우기<textarea id="pasteText" maxlength="12000" rows="3" placeholder="블로그·기사 링크를 넣으면 글을 읽고 인물·브랜드·상품명을 찾아요. 인스타는 글을 복사해 붙여 넣어 주세요"></textarea></label>
+        <div class="btns"><button class="primary" type="submit" id="pasteGo">찾기</button><button class="ghost" type="button" id="pasteClear">지우기</button></div>
+        <p class="note" id="pasteNote" role="status"></p>
+        <div class="alist" id="pasteList"></div>
+      </form>
       <h2 id="iFormTitle">아이템 등록</h2>
       <form id="iForm">
         <label for="iUrl">대표 구매 링크 (W컨셉이면 가격을 매일 자동 확인해요)</label>
@@ -595,6 +601,260 @@ function fillShow(s){
   $("#sFormTitle").textContent="프로그램 수정";$("#sSubmit").textContent="수정 저장";$("#sCancel").hidden=false;
   $("#sForm").scrollIntoView({behavior:"smooth",block:"start"});
 }
+
+/* ---------- 착장 글로 채우기 ----------
+   링크만 넣으면 수파베이스 함수(read-post-test)가 글자를 읽어 오고, 글을 붙여 넣으면 그대로 읽어요.
+   읽은 글은 저장하거나 사이트에 올리지 않아요. 인물·브랜드·상품명·가격·링크 같은 정보만 찾아서 등록 칸에 넣어요. */
+const MORE_BRANDS=["기준","보테가베네타","생로랑","발렌시아가","로에베","펜디","지방시","끌로에","막스마라","몽클레어","에르메스","까르띠에","티파니앤코","티파니","불가리","반클리프앤아펠","쇼메","부쉐론","지안비토로시","지미추","로저비비에","마놀로블라닉","크롬하츠","아미","아페쎄","A.P.C.","메종마르지엘라","마르지엘라","자크뮈스","가니","이자벨마랑","비비안웨스트우드","톰브라운","스톤아일랜드","CP컴퍼니","르메르","아크네스튜디오","아크네","토템","더로우","로로피아나","브루넬로쿠치넬리","럭키슈에뜨","LUCKY CHOUETTE","스튜디오톰보이","올리비아로렌","타임","마인","시스템","오즈세컨","잇미샤","구호","르캐시미어","잉크","INK","이미스","EMIS","마리떼프랑소와저버","마리떼","커버낫","디스이즈네버댓","thisisneverthat","무신사스탠다드","인사일런스","포터리","르917","레이브","로우클래식","LOW CLASSIC","앤더슨벨","ANDERSSON BELL","오픈와이와이","OPEN YY","미세키서울","삼성","LG","다이슨","발뮤다","에페이오스","이솝","조말론","딥티크","바이레도","설화수","헤라","라네즈","이니스프리","에스티로더","랑콤","나스","맥","클리오","롬앤","어그","UGG","버켄스탁","크록스","닥터마틴","호카","HOKA","온러닝","오니츠카타이거","미즈노","리복","휠라","K2","아이더","블랙야크","노스페이스","페라가모","토즈","코치","마이클코어스","롱샴","쿠론","루에브르","스탠드오일","STAND OIL","조셉앤스테이시","오소이","OSOI","젠틀몬스터","레이밴","리엘","노이어","트라이엄프"];
+const SHOW_WORDS=ALIAS_GROUPS.slice(0,ALIAS_GROUPS.findIndex(g=>g.includes("나이키"))); // 프로그램 줄임말 묶음
+const CAT_WORDS=[["dress","원피스|드레스|onepiece|dress"],["outer","아우터|후드집업|집업|자켓|재킷|점퍼|패딩|코트|블루종|바람막이|윈드브레이커|무스탕|베스트|조끼|파카|jacket|coat|padding|jumper|parka|vest"],["top","상의|티셔츠|셔츠|블라우스|니트|스웨터|가디건|카디건|맨투맨|스웨트셔츠|후드|후디|탑|슬리브리스|나시|shirt|tee|top|knit|cardigan|hoodie|sweater|blouse"],["bottom","하의|바지|팬츠|청바지|데님|진|슬랙스|치마|스커트|레깅스|쇼츠|pants|jeans|denim|skirt|shorts|slacks"],["bag","가방|백|숄더백|토트백|크로스백|클러치|백팩|파우치|지갑|bag|tote|backpack|clutch|wallet"],["hat","모자|볼캡|캡|비니|버킷햇|햇|베레모|cap|beanie|hat"],["shoes","신발|운동화|스니커즈|구두|부츠|로퍼|샌들|슬리퍼|어그|힐|플랫|뮬|shoes|sneakers|boots|loafer|sandal|heels"],["jewelry","악세사리|액세서리|주얼리|목걸이|네크리스|귀걸이|이어링|반지|링|팔찌|브레이슬릿|시계|안경|선글라스|벨트|머플러|목도리|스카프|장갑|양말|헤어밴드|necklace|earring|ring|bracelet|watch|sunglasses|belt|scarf|muffler"],["beauty","뷰티|화장품|립|립스틱|틴트|쿠션|파운데이션|세럼|앰플|크림|토너|마스크팩|향수|샴푸|트리트먼트|비누|바디워시|바디로션|선크림|아이섀도우|블러셔|perfume|serum|cream|lipstick"],["food","식품|간식|과자|라면|밀키트|소스|김치|커피|음료|빵|떡|초콜릿|영양제|단백질"],["appliance","전자제품|가전|청소기|공기청정기|드라이기|고데기|전기포트|드립포트|커피머신|에어프라이어|냉장고|세탁기|스피커|이어폰|헤드폰|카메라|노트북"],["interior","인테리어|소파|의자|테이블|침대|조명|램프|러그|커튼|이불|침구|그릇|머그|컵|냄비|프라이팬|화병"]];
+const CAT_EMOJI={"👗":"dress","🧥":"outer","👕":"top","👚":"top","👔":"top","👖":"bottom","🩳":"bottom","👜":"bag","👛":"bag","🎒":"bag","👝":"bag","🧢":"hat","👒":"hat","🎩":"hat","👟":"shoes","👠":"shoes","👡":"shoes","👢":"shoes","👞":"shoes","🥿":"shoes","💍":"jewelry","📿":"jewelry","🕶":"jewelry","👓":"jewelry","⌚":"jewelry","🧣":"jewelry","🧤":"jewelry","💄":"beauty","🧴":"beauty"};
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+/* 이름에서 가장 뒤에 나온 종류 낱말로 분류를 정해요 (예: '니트 원피스' → 원피스) */
+function guessCat(t){
+  let best="",at=-1;
+  for(const [c,ws] of CAT_WORDS)for(const w of ws.split("|")){
+    const re=/^[a-z]/.test(w)?new RegExp("(^|[^a-z])"+w+"(?![a-z])","gi"):w.length===1?new RegExp(w+"(?=$|[\\s_()/,])","g"):new RegExp(w,"g");
+    let m;while((m=re.exec(t))){const end=m.index+m[0].length;if(end>at||(end===at&&!best)){best=c;at=end}}
+  }
+  return best;
+}
+/* '크롬하츠인 줄 알았는데', '크롬하츠 특유의 스타일이나'처럼 브랜드를 빗대어 말한 문장은 제품이 아니에요 */
+const NOT_ITEM=/줄\s*(알|로)|특유의|느낌|스타일이|감성|분위기|무드|닮은|닮았|처럼|비슷한\s*(느낌|스타일)|(?:은|는|인|한|던)데|지만|라면|(?:이나|거나)$|더라|습니다|(?:해|아|어|예|네|세|까|죠|군|구)요(?:$|[\s.!?~ㅎㅋ])/;
+/* 이름 자리에 옷·물건 이름이 들어왔는지 ('유진'의 '진', '동백'의 '백' 같은 한 글자는 이름일 수 있어서 빼요) */
+const isThing=n=>CAT_WORDS.some(([,ws])=>ws.split("|").some(w=>w.length>1&&n.includes(w)));
+/* 나는솔로·나솔사계 출연자 이름 (기수마다 같은 이름을 써요) */
+const SOLO_CAST=["영수","영호","영식","영철","광수","상철","경수","영숙","정숙","순자","영자","옥순","현숙","정희"];
+/* 블로그에 붙은 무신사 상품 카드('제품분류 : … 브랜드 : … 제품 : … - 가격')는 판매처가 쓴 정보라 가장 정확해요 */
+function shopCards(lines,who){
+  const out=[];
+  lines.forEach((l,i)=>{
+    const m=l.match(/제품분류\s*[:：]\s*(.+?)\s*브랜드\s*[:：]\s*(.+?)\s*제품번호\s*[:：]\s*(\S+)\s*제품\s*[:：]\s*(.+?)\s*-\s*([\d,]{4,})/);
+    if(!m)return;
+    const near=[i+1,i+2,i,i-1,i-2].map(n=>((lines[n]||"").match(/https?:\/\/[^\s<>"')]*musinsa\.com[^\s<>"')]*/i)||[])[0]).find(Boolean)||"";
+    out.push({brand:m[2].replace(/\s*\(.*?\)\s*$/,"").trim(),name:m[4].trim(),price:+m[5].replace(/,/g,""),cat:guessCat(m[1].split(">")[0])||guessCat(m[4]),url:near,card:true,person:who(i)});
+    for(const n of [i-2,i-1,i,i+1,i+2])if(n===i||/^\s*(www\.)?musinsa\.com|^\s*https?:\/\/\S*musinsa\.com\S*\s*$|사이즈\s*&\s*후기\s*\|\s*무신사/.test(lines[n]||""))lines[n]="";
+  });
+  return out;
+}
+/* 문장에서 종류 낱말이 처음 끝나는 자리 (예: '안디아모 가방을 들고' → '안디아모 가방') */
+function firstCatEnd(t){
+  let s=1e9,e=-1;
+  for(const [,ws] of CAT_WORDS)for(const w of ws.split("|")){
+    if(w.length<2)continue;const i=t.toLowerCase().indexOf(w);
+    if(i>=0&&(i+w.length<e||e<0||(i<=s&&i+w.length>e&&i<e))){s=i;e=i+w.length}
+  }
+  if(e<0)return -1;
+  const more=t.slice(e).match(/^\s*([가-힣]{2,6})/);if(more&&new RegExp("^("+CAT_WORDS.map(c=>c[1]).join("|")+")").test(more[1]))for(const [,ws] of CAT_WORDS)for(const w of ws.split("|"))if(w.length>1&&more[1].startsWith(w))return e+more[0].length-more[1].length+w.length;
+  return e;
+}
+/* 아는 브랜드: 사이트에 등록한 브랜드 + 검색용 브랜드 묶음 + 자주 나오는 브랜드. 띄어쓰기가 달라도 찾아요 */
+function brandList(){
+  const l=[...S.items.map(i=>i.brand),...ALIAS_GROUPS.slice(SHOW_WORDS.length).flat(),...MORE_BRANDS].map(b=>String(b||"").replace(/\(.*?\)/g,"").trim()).filter(b=>norm(b).length>=2);
+  return [...new Map(l.map(b=>[norm(b),b])).values()].sort((a,b)=>norm(b).length-norm(a).length);
+}
+function findBrand(t,list){
+  let hit=null;
+  for(const b of list){
+    const body=[...norm(b)].map(reEsc).join("[\\s.]*"),k=norm(b);
+    const tail=/[a-z0-9.]$/.test(k)?"(?![a-z0-9])":k.length<=3?"(?=$|[^가-힣])":"";
+    const m=new RegExp("(^|[^가-힣a-z0-9])("+body+")"+tail,"i").exec(t);
+    if(m){const at=m.index+m[1].length;if(!hit||at<hit.at)hit={at,text:m[2].trim(),len:m[2].length}}
+  }
+  return hit;
+}
+function findPrice(t){
+  const out=[];
+  for(const m of t.matchAll(/(?:₩\s*(\d[\d,]{3,}))|(?:(\d[\d,]{3,})\s*(?:원|won))|(?:(\d+)\s*만\s*(?:(\d)\s*천)?\s*원)/gi))
+    out.push(m[3]?+m[3]*10000+(+(m[4]||0))*1000:+(m[1]||m[2]).replace(/,/g,""));
+  return out.length?Math.min(...out):null;
+}
+const PRICE_RE=/(?:정가|할인가|판매가|가격)?\s*[:：]?\s*(?:₩\s*\d[\d,]{3,}|\d[\d,]{3,}\s*(?:원|won)대?|\d+\s*만\s*(?:\d\s*천)?\s*원대?)/gi;
+const NOT_NAME=/^(오늘|어제|방송|배우|가수|연예인|아이돌|드라마|예능|여자|남자|여성|남성|공항|사복|협찬|화보|실제|같은|직접|이번|지난|모두|함께|최근|겨울|여름|가을|봄|데일리|커플|출연자|출연진|멤버|브랜드|제품|정보|착장|요즘|진짜|완전|동일|유튜브|인스타|신상|명품|입은|신은|들고|직접|놀토|나혼산|유튜브에서|추천|구매|공유|선보인|공개한|밝힌|놓인|알려진|화제인|특집|돌싱|하프|크롭|오버핏|블랙|화이트|베이지|브라운|그레이|네이비|레더|가죽|울|데님|시즌|시그니처)$/;
+function parsePost(raw){
+  const text=String(raw||"").replace(/\r/g,"").replace(/[\u200b-\u200d\ufeff\ufe0f]/g,"");
+  const r={person:"",show:"",ep:"",items:[],ad:/유료\s*광고|#?광고\b|협찬|파트너스|소정의|체험단|공구|공동구매/.test(text)};
+  const flat=norm(text).replace(/solo/g,"솔로"),top=text.split("\n").find(l=>l.trim())||"",topF=norm(top).replace(/solo/g,"솔로"),
+    count=k=>flat.split(k).length-1,
+    // 제목에 나온 이름이 먼저, 없으면 본문에 가장 많이 나온 이름 (글 주변의 다른 글 목록에 속지 않게)
+    best=ks=>{const t=ks.filter(k=>topF.includes(k[0]));return (t.length?t.sort((a,b)=>b[0].length-a[0].length):ks.filter(k=>flat.includes(k[0])).sort((a,b)=>count(b[0])-count(a[0])||b[0].length-a[0].length))[0]},lab=re=>{const m=text.match(new RegExp("(?:^|\\n)[^\\n가-힣a-z]*(?:"+re+")\\s*[:：]\\s*([^\\n]+)","i"));return m?m[1].replace(/#/g,"").trim():""};
+  // 프로그램: 등록된 프로그램 → 줄임말 목록 → '프로그램:' 줄
+  const shows=S.shows.map(s=>[norm(s.title),s.title]);
+  for(const g of SHOW_WORDS){const own=S.shows.find(s=>g.includes(norm(s.title)));for(const w of g)if(w.length>=3||/^(나솔|놀토|냉부|놀뭐)$/.test(w))shows.push([w,own?own.title:g[g.length-1]])}
+  const sh=best(shows.filter(([k])=>k.length>=2));
+  r.show=sh?sh[1]:lab("프로그램|방송|드라마|예능").slice(0,80);
+  const epIn=x=>[...x.matchAll(/(\d{1,4})\s*(회|화|기)(?![가-힣]{2}원)/g)].filter(m=>m[2]!=="기"||/솔로/.test(r.show)).map(m=>m[1]+m[2]);
+  const eps=epIn(top).length?epIn(top):epIn(text);
+  r.ep=eps[0]?[eps[0],eps.find(x=>x.slice(-1)!==eps[0].slice(-1))].filter(Boolean).join(" "):"";
+  // 인물: 등록된 인물 → '착용자:' 줄 → '○○○ 착용' 같은 말
+  const people=S.people.map(p=>[norm(p.name),p.name]).filter(k=>k[0].length>=2),inTop=people.filter(k=>topF.includes(k[0])).sort((a,b)=>b[0].length-a[0].length)[0];
+  const cast=x=>{const m=/솔로/.test(r.show)&&x.match(/\d{1,3}\s*기\s+([가-힣]{2,3}?)(?=[이가은는의을를님도와]?(?:[\s,.!?'’"”]|$))/);return m&&!NOT_NAME.test(m[1])?m[1]:""};
+  const wear=x=>[...x.matchAll(/(?:^|[\s#\[(〈<'"‘“·])([가-힣]{2,4}?)(?:님)?(?:이|가)?\s+(?:[^\s\n]{1,10}\s+)?(?:유튜브|착용|입은|신은|든|멘|쓴|착장|패션|옷|사복|공항패션|공항룩|출근룩|코디|가방|신발|원피스|자켓|코트|패딩|니트|템|pick|픽)/gi)].map(m=>m[1]).filter(n=>!NOT_NAME.test(n)&&!SHOW_WORDS.some(g=>g.includes(n))&&!/(에서|까지|처럼|해요|어요)$/.test(n)&&!isThing(n)&&!norm(r.show).includes(n)).sort((a,b)=>count(b)-count(a))[0]||""; // 글에 가장 많이 나온 이름
+  r.person=(inTop&&inTop[1])||cast(top)||lab("인물|출연자|착용자|모델|셀럽|연예인").split(/[,/(]/)[0].trim().slice(0,40)||wear(top)||cast(text)||(best(people)||[])[1]||wear(text);
+  // 프로그램이 없으면 어디서 입었는지(플랫폼)만 골라요
+  r.plat=r.show?"":/공항\s*패션|출국|입국/.test(text)?"공항패션":/유튜브|youtube/i.test(text)?"YouTube":/인스타/.test(text)?"Instagram":/화보/.test(text)?"화보·광고":/포토콜|포토월|행사/.test(text)?"행사·포토콜":"";
+  // 제품: 한 줄씩 읽어요
+  const rows=text.split("\n");
+  // 한 글에 여러 사람이 나올 때: 줄마다 누구 이야기인지 기억해요. 이름이 없는 줄은 바로 위에 나온 사람 것으로 봐요
+  const knownB=new Set(brandList().map(norm)),
+    title_=l=>{const m=l.trim().length<=24&&l.match(/^[^가-힣a-z0-9]*(?:\d{1,3}\s*기\s*)?([가-힣]{2,4})(?:님|씨)?(?:의)?\s*[:：\-–—]?\s*([가-힣 ]{1,12})[^가-힣]*$/);return m&&guessCat(m[2])&&!isThing(m[1])&&!NOT_NAME.test(m[1])&&!findBrand(l,[...knownB])?m[1]:""}; // '지석진 모자' 같은 소제목
+  const pool=[...new Set([r.person,...(/솔로/.test(r.show)?SOLO_CAST:[]),...S.people.map(p=>p.name),...rows.filter(l=>l.trim().length<=30&&!findBrand(l,[...knownB])).map(wear),...rows.map(title_)])].filter(n=>n&&n.length>=2&&!knownB.has(norm(n))&&!SHOW_WORDS.some(g=>g.includes(n))&&flat.includes(norm(n))).sort((a,b)=>b.length-a.length);
+  const namesIn=x=>{ // [자리, 이름] — 낱말로 쓰인 이름만 (조사·'님'은 괜찮아요)
+    const out=[];
+    for(const n of pool){const re=new RegExp("(^|[^가-힣a-z])"+reEsc(n)+"(?=(?:님|씨)?[이가은는의을를도와과]?(?:[^가-힣]|$))","gi");let m;while((m=re.exec(x))){const at=m.index+m[1].length;if(!out.some(o=>at<o[0]+o[1].length&&at+n.length>o[0]))out.push([at,n])}}
+    return out.sort((a,b)=>a[0]-b[0]);
+  };
+  const only=x=>{const u=[...new Set(namesIn(x).map(o=>o[1]))];return u.length===1?u[0]:""};
+  let carry="";
+  const rowWho=rows.map((l,i)=>{const u=[...new Set(namesIn(l).map(o=>o[1]))];if(u.length===1&&l!==top)carry=u[0];else if(u.length>1)carry="";return u.length===1?u[0]:carry});
+  const cast_=[...new Set(rows.filter(l=>l!==top||pool.length<2).flatMap(l=>namesIn(l).map(o=>o[1])))],many=cast_.length>1;
+  const whoAt=i=>many?rowWho[i]:r.person;
+  const cards=shopCards(rows,whoAt),brands=[...new Set([...cards.map(c=>c.brand),...brandList()])];let cur=null,now="",head=""; // head: '옥순 가방'처럼 짧은 소제목에 적힌 종류
+  const push=x=>{
+    x.name=(x.name||"").replace(/[(\[]\s*[)\]]/g,"").replace(/^[\s\-–—:：/|·,.]+|[\s\-–—:：/|·,]+$/g,"").replace(/\s{2,}/g," ").slice(0,120);x.brand=(x.brand||"").trim().slice(0,60);
+    if(!x.brand&&!x.name)return null;
+    if(/^(정보\s*없음|모름|미정|확인\s*중|문의.*|\?+)$/.test((x.brand+" "+x.name).trim()))return null;
+    x.person=now;
+    if(r.items.some(i=>norm(i.brand+i.name)===norm(x.brand+x.name)&&(i.person===now||!now)))return null;
+    x.cat=x.cat||guessCat(x.name)||head;r.items.push(x);return x};
+  // 긴 줄은 문장으로 나누고, 한 문장에 브랜드가 여러 개면 브랜드마다 나눠 읽어요
+  const lines=[],named=new Set();
+  rows.forEach((l,i)=>{ // 바로 아래 줄이 가격이면 그 줄은 상품 이름이에요
+    const nx=rows.slice(i+1).find(x=>x.trim())||"";
+    if(l.trim()&&l.length<=60&&findPrice(l)===null&&findPrice(nx)!==null&&norm(nx.replace(PRICE_RE,"")).length<2)named.add(l);
+  });
+  for(const [ri,l] of rows.entries()){
+    if(l.length<=60){lines.push([l,false,whoAt(ri)]);continue}
+    let said=whoAt(ri);
+    for(const x of l.split(/(?<=[.!?。])\s+/)){
+      const ns=namesIn(x),at_=p=>{const b=ns.filter(o=>o[0]<p).pop();return many?(b?b[1]:said):r.person}; // 브랜드 바로 앞에 나온 사람
+      const cuts=[];let at=0,m;
+      while((m=findBrand(x.slice(at),brands))&&cuts.length<12){cuts.push(at+m.at);at+=m.at+m.len}
+      if(cuts.length<2)lines.push([x,true,at_(cuts[0]??x.length)]);else cuts.forEach((c,i)=>lines.push([x.slice(c,cuts[i+1]),true,at_(c)]));
+      if(ns.length)said=ns[ns.length-1][1];
+    }
+  }
+  for(const [line,prose,who] of lines){
+    now=who;
+    const urls=(line.match(/https?:\/\/[^\s<>"')]+/gi)||[]).filter(u=>!/instagram\.com|blog\.naver|youtu|tistory|facebook|threads/i.test(u));
+    const last=r.items[r.items.length-1],price=findPrice(line);
+    if(urls.length&&last&&!last.url&&!norm(line.replace(/https?:\/\/\S+/g,"")).replace(/링크|구매|구매처|판매처/g,"")){last.url=urls[0];continue}
+    const emo=Object.keys(CAT_EMOJI).find(e=>line.includes(e));
+    let t=line.replace(/https?:\/\/\S+/g," ").replace(/#[^\s#]+/g," ").replace(/\p{Extended_Pictographic}/gu," ").replace(/^(?:\s|\d{1,2}\s*[.)](?!\d)|[•●■▪▶►✔✓*\-–—ㆍ·])+/,"").trim();
+    if(!t)continue;
+    // '브랜드: ○○' '상품명: ○○' '가격: ○○'
+    const kv=t.match(/^(브랜드|제품명|상품명|제품|상품|모델명|품명|가격|판매가|brand|name|item|price)\s*[:：]\s*(.+)$/i);
+    if(kv){
+      const k=kv[1].toLowerCase(),v=kv[2].trim();
+      if(/가격|판매가|price/.test(k)){const o=cur||last;if(o&&price!==null)o.price=price;continue}
+      const isB=/브랜드|brand/.test(k);
+      if(!cur||(isB?cur.brand:cur.name)||!r.items.includes(cur)){cur={brand:"",name:"",cat:"",price:null,url:urls[0]||"",person:now};r.items.push(cur)}
+      if(isB)cur.brand=v.slice(0,60);
+      else{const b=!cur.brand&&findBrand(v,brands);if(b&&b.at===0){cur.brand=b.text;cur.name=v.slice(b.len).trim().slice(0,120)}else cur.name=v.replace(PRICE_RE,"").trim().slice(0,120);cur.cat=guessCat(cur.name)||head;if(price!==null)cur.price=price}
+      continue;
+    }
+    // 가격만 있는 줄은 바로 앞 제품의 가격
+    const noPrice=t.replace(PRICE_RE," ").replace(/\s{2,}/g," ").trim();
+    if(price!==null&&norm(noPrice).length<2){if(last&&last.price===null)last.price=price;continue}
+    cur=null;
+    if(t.length<=20&&!findBrand(t,brands)&&guessCat(t))head=guessCat(t);
+    if(prose){ // 문장: 브랜드 바로 뒤 35자 안에 종류 낱말이 있을 때만 제품으로 봐요
+      const b=findBrand(noPrice,brands);if(!b)continue;
+      const after=noPrice.slice(b.at+b.len).split(/[.!?,…]/)[0].slice(0,35),e=firstCatEnd(after);
+      const is=e>0?null:after.match(/^\s*(.{2,30}?)\s*(?:제품|상품)?(?:이에요|예요|입니다)/); // '나이키 덩크 로우예요'
+      if(e>0||is)push({brand:b.text,name:is?is[1]:after.slice(0,e).replace(/^의\s+/,""),price:null,url:urls[0]||"",cat:is?guessCat(is[1])||guessCat(noPrice):""}); // 문장 속 금액은 합계나 추정일 때가 많아 쓰지 않아요
+      continue;
+    }
+    if(/^(인물|출연자|착용자|모델|셀럽|연예인|프로그램|방송|드라마|예능|회차)\s*[:：]/.test(t))continue;
+    // '가방: ○○' 처럼 종류가 앞에 붙은 줄
+    const cl=noPrice.match(/^([가-힣A-Za-z]{1,8})\s*(?:[:：|▶]|\s[-–—]\s)\s*(.+)$/),cc=cl&&norm(cl[1])!==""&&guessCat(cl[1])&&!findBrand(cl[1],brands)?guessCat(cl[1]):"";
+    const al=noPrice.match(/^([가-힣]{1,6})\s+(@[\w.]+\s*.+)$/),ac=al?guessCat(al[1]):""; // '니트 @브랜드 상품명'
+    let body=cc?cl[2]:ac?al[2]:noPrice,cat=cc||ac||(emo?CAT_EMOJI[emo]:"");
+    const br=body.match(/^[\[【(<〈]\s*([^\]】)>〉]{2,40})\s*[\]】)>〉]\s*(.{2,})$/);
+    const base={price,url:urls[0]||"",cat};
+    if(br&&!S.shows.some(s=>norm(s.title)===norm(br[1]))&&!SHOW_WORDS.some(g=>g.includes(norm(br[1])))&&(findBrand(br[1],brands)||cat||price!==null)&&!/^(전체|공지|이벤트|속보|단독|종합|포토|영상|화보|인터뷰|협찬|광고|정보|추천|필독|후기|리뷰|AD)$/i.test(br[1])){push({...base,brand:br[1],name:br[2]});continue}
+    const b=findBrand(body,brands);
+    if(b&&!(b.at>0&&(cc||ac)&&/^[@\w]/.test(body))){
+      let name=body.slice(b.at+b.len).replace(/^\s*\([^)]*\)/,"").replace(/^(의|에서|사의)\s+/,"");
+      name=name.replace(/\s*(제품|상품)?\s*(이에요|예요|이예요|입니다|이었어요|였어요|이네요|네요|이라고|라고|로\s*(알려|확인)|으로\s*(알려|확인)|을\s*(착용|입|신|들|매치|선택)|를\s*(착용|입|신|들|매치|선택)).*$/,"").replace(/[.!?~]+$/,"");
+      if(NOT_ITEM.test(body.slice(b.at+b.len)+" ")&&!named.has(line)&&!/(이에요|예요|입니다)/.test(body)||NOT_ITEM.test(name))continue;
+      if(norm(name).length>=2&&name.length<=80&&(named.has(line)||cat||price!==null||urls.length||guessCat(body)||body.length<=45)){push({...base,brand:b.text,name,cat:cat||guessCat(name)||guessCat(body)});continue}
+    }
+    if(cat&&(cc||ac)||(cat||price!==null||named.has(line))&&body.length<=70&&guessCat(body)&&!NOT_ITEM.test(body)){ // 모르는 브랜드: 첫 낱말을 브랜드로 보고 확인을 부탁해요
+      const at=body.match(/^@([\w.]+)\s*(.*)$/),sl=body.split(/\s*[/|]\s*/);
+      if(at)push({...base,brand:at[1].replace(/[._]/g," ").trim(),name:at[2],unsure:true});
+      else if(sl.length===2&&sl[0].length<=30)push({...base,brand:sl[0],name:sl[1],unsure:true});
+      else{ // 영어 낱말이 이어지면 거기까지 브랜드로 봐요 (예: 13DE MARZO 어그 부츠)
+        const en=body.match(/^([A-Za-z0-9.&'’]+(?:\s+[A-Za-z0-9.&'’]+)*)\s+([가-힣].*)$/),w=body.split(/\s+/);
+        push({...base,brand:en?en[1]:w.length>1?w[0]:"",name:en?en[2]:w.length>1?w.slice(1).join(" "):body,unsure:true})}
+    }
+  }
+  // 상품 카드와 글 속 제품을 합쳐요: 이름이 같으면 하나로, 가격은 더 낮은 쪽(할인가)
+  for(const c of cards){
+    const same=r.items.find(i=>(!i.person||!c.person||i.person===c.person)&&norm(c.brand+c.name).includes(norm(i.name))&&norm(i.name).length>=4&&(norm(i.brand)===norm(c.brand)||i.unsure));
+    if(same)Object.assign(same,{brand:c.brand,name:c.name,cat:c.cat||same.cat,url:c.url||same.url,unsure:false,card:true,price:same.price===null?c.price:Math.min(same.price,c.price)});
+    else r.items.push(c);
+  }
+  r.many=new Set(r.items.map(i=>i.person).filter(Boolean)).size>1;
+  if(!many||!r.many&&!r.items.some(i=>!i.person))r.items.forEach(i=>i.person=i.person||r.person);
+  if(cards.length&&!r.many)r.items.sort((a,b)=>(b.card?1:0)-(a.card?1:0));
+  // 같은 브랜드·같은 종류가 여러 번 나오면 가장 자세한 이름 하나만 남겨요
+  const hasName=r.items.some(i=>i.name),all=r.items.filter(i=>i.name||(i.brand&&!hasName)),plainCat=n=>CAT_WORDS.some(([,ws])=>ws.split("|").includes(norm(n)));
+  r.items=all.filter((i,x)=>!all.some((j,y)=>{
+    if(x===y||norm(i.brand)!==norm(j.brand)||!i.brand||(i.person&&j.person&&i.person!==j.person))return false;
+    const a=norm(i.name),b=norm(j.name);
+    return (b.includes(a)&&(b.length>a.length||y<x))||(plainCat(i.name)&&!plainCat(j.name)&&i.cat===j.cat);
+  })).slice(0,20);
+  return r;
+}
+let pasted=null;
+function renderPaste(){
+  const p=pasted;
+  $("#pasteList").innerHTML=!p?"":p.items.map((i,n)=>`<div class="rep">
+    <div class="top">${p.many?`<em class="auto">${esc(i.person||"인물 확인")}</em>`:""}<b>${esc(i.brand||"브랜드 모름")}</b><span>${esc([CATS[i.cat]||"분류 모름",hasNum(i.price)?won(i.price):""].filter(Boolean).join(" · "))}</span></div>
+    <p>${esc(i.name||"상품명 모름")}</p>
+    ${i.unsure||!i.brand||!i.name?`<p class="note warn">브랜드와 상품명이 맞는지 확인해 주세요.</p>`:""}
+    <div class="btns shopq"><span class="note">판매처 찾기</span>${shopSearch((i.brand+" "+i.name).trim())}</div>
+    <div class="btns"><button type="button" class="${i.used?"ghost":"primary"}" data-pfill="${n}">${i.used?"다시 채우기":"이 제품으로 채우기"}</button></div></div>`).join("");
+}
+function fillPaste(n){
+  const p=pasted,i=p&&p.items[n];if(!i)return;
+  if(editI){toast("지금은 아이템을 수정하는 중이에요. 수정을 저장하거나 취소한 뒤에 눌러 주세요");return}
+  resetIForm();i.used=true;
+  const who=i.person||(p.many?"":p.person);$("#iPerson").value=who;$("#iShow").value=p.show;$("#iEp").value=p.ep;syncShowNote();syncPersonNote();if(!p.show&&p.plat)$("#iPlat").value=p.plat;
+  $("#iBrand").value=i.brand;$("#iName").value=i.name;if(i.cat)$("#iCat").value=i.cat;if(hasNum(i.price))$("#iPrice").value=i.price;
+  const miss=[!who&&"인물",!i.brand&&"브랜드",!i.name&&"상품명",!i.cat&&"분류",!i.url&&"구매 링크","사진"].filter(Boolean);
+  let note="";
+  if(i.url){if(isRedirect(i.url))note="글 속 링크는 남의 제휴 링크일 수 있어서 넣지 않았어요. ";else{$("#iUrl").value=cleanUrl(i.url).url;autoShop();note="불러오기를 누르면 판매처 정보로 다시 채워요. ";}}
+  $("#iFetchNote").textContent=note+"직접 채울 것: "+miss.join(", ")+". 사진은 글의 사진 대신 판매처 사진을 써 주세요.";
+  renderPaste();$("#iFormTitle").scrollIntoView({behavior:"smooth",block:"start"});
+  toast("글에서 찾은 내용을 채웠어요. 맞는지 확인해 주세요");
+}
+$("#pasteForm").addEventListener("submit",async e=>{
+  e.preventDefault();let t=$("#pasteText").value.trim();
+  if(!t){toast("링크나 글을 먼저 넣어 주세요");$("#pasteText").focus();return}
+  const link=/^https?:\/\/\S+$/i.test(t)?t:"";
+  if(link){
+    const say=m=>{pasted=null;renderPaste();$("#pasteNote").textContent=m};
+    if(/^https?:\/\/([\w-]+\.)*(instagram\.com|threads\.(net|com)|facebook\.com)\//i.test(link))return say("인스타·스레드·페이스북은 링크로 글을 읽을 수 없어요. 글을 복사해서 이 칸에 붙여 넣어 주세요.");
+    if(!sb||!S.owner)return;
+    const btn=$("#pasteGo");btn.disabled=true;say("글을 읽는 중이에요. 몇 초 걸려요.");
+    try{
+      const {data,error}=await sb.functions.invoke("read-post-test",{body:{url:link}});
+      if(error)throw error;
+      if(data&&data.error)return say(data.error);
+      if(!data||typeof data.text!=="string")return say("링크 읽기 기능이 아직 설치되지 않았어요. 수파베이스 함수 read-post-test가 있는지 확인해 주세요.");
+      t=(data.title||"")+"\n"+data.text;
+    }catch(err){console.error(err);return say("글을 읽지 못했어요. 글을 복사해서 붙여 넣어 주세요.")}
+    finally{btn.disabled=false}
+  }
+  const p=pasted=parsePost(t);
+  $("#pasteNote").textContent=(p.items.length?`제품 ${p.items.length}개를 찾았어요.`:"제품을 찾지 못했어요. 글에 브랜드와 상품명이 없거나, 사진 속 글자로만 적혀 있을 수 있어요.")
+    +` 인물: ${(p.many?[...new Set(p.items.map(i=>i.person).filter(Boolean))].join(", "):p.person)||"못 찾음"} · ${p.show||!p.plat?"프로그램":"플랫폼"}: ${[p.show||p.plat,p.show?p.ep:""].filter(Boolean).join(" ")||"못 찾음"}`+(p.ad?" · 광고·협찬 표시가 있는 글이에요":"");
+  renderPaste();
+});
+$("#pasteClear").addEventListener("click",()=>{pasted=null;$("#pasteForm").reset();$("#pasteNote").textContent="";renderPaste()});
+$("#pasteList").addEventListener("click",e=>{const b=e.target.closest("[data-pfill]");if(b)fillPaste(+b.dataset.pfill)});
 
 /* ---------- 로그인·비밀번호 ---------- */
 $("#loginForm").addEventListener("submit",async e=>{

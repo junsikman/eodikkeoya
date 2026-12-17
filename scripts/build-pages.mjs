@@ -48,10 +48,6 @@ async function get(path) {
 await mkdir(OUT, { recursive: true });
 for (const f of ["index.html", "app.js", "admin.js", "favicon.ico", "icon-192.png", "apple-touch-icon.png", "meerkat.webp", "og-default.jpg", "blog-widget.png"]) await copyFile(`${SRC}/${f}`, `${OUT}/${f}`);
 
-// 시험 페이지(링크로 찾기): 메인에서 연결하지 않고 검색에도 안 나와요. 시험이 끝나면 test-link 폴더와 이 두 줄을 지워요
-await mkdir(`${OUT}/test-link`, { recursive: true });
-for (const f of ["index.html", "app.js", "admin.js"]) await copyFile(`${SRC}/test-link/${f}`, `${OUT}/test-link/${f}`);
-
 // 없는 주소: 아이템 주소면 사이트의 상세 창으로, 아니면 첫 화면으로
 await writeFile(`${OUT}/404.html`, `<!doctype html><meta charset="utf-8"><title>어디꺼야?</title>
 <script>var m=location.pathname.match(/\\/item\\/([0-9a-f]{8})/i);location.replace("${BASE}/"+(m?"#i/"+m[1]:""));</script>
