@@ -799,6 +799,8 @@ $("#pasteForm").addEventListener("submit",async e=>{
     +` 인물: ${p.person||"못 찾음"} · 프로그램: ${[p.show,p.ep].filter(Boolean).join(" ")||"못 찾음"}`+(p.ad?" · 광고·협찬 표시가 있는 글이에요":"");
   renderPaste();
 });
+/* 시험용: 주소 뒤에 ?u=링크 가 있으면 칸에 미리 넣어요. 찾기는 직접 눌러야 해요 */
+{const u=new URLSearchParams(location.search).get("u")||"";if(/^https?:\/\/\S+$/i.test(u))$("#pasteText").value=u}
 $("#pasteClear").addEventListener("click",()=>{pasted=null;$("#pasteForm").reset();$("#pasteNote").textContent="";renderPaste()});
 $("#pasteList").addEventListener("click",e=>{const b=e.target.closest("[data-pfill]");if(b)fillPaste(+b.dataset.pfill)});
 
