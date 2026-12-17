@@ -656,22 +656,23 @@ const NOT_NAME=/^(오늘|어제|방송|배우|가수|연예인|아이돌|드라�
 function parsePost(raw){
   const text=String(raw||"").replace(/\r/g,"").replace(/[\u200b-\u200d\ufeff\ufe0f]/g,"");
   const r={person:"",show:"",ep:"",items:[],ad:/유료\s*광고|#?광고\b|협찬|파트너스|소정의|체험단|공구|공동구매/.test(text)};
-  const flat=norm(text).replace(/solo/g,"솔로"),lab=re=>{const m=text.match(new RegExp("(?:^|\\n)[^\\n가-힣a-z]*(?:"+re+")\\s*[:：]\\s*([^\\n]+)","i"));return m?m[1].replace(/#/g,"").trim():""};
+  const flat=norm(text).replace(/solo/g,"솔로"),top=text.split("\n").find(l=>l.trim())||"",topF=norm(top).replace(/solo/g,"솔로"),
+    count=k=>flat.split(k).length-1,
+    // 제목에 나온 이름이 먼저, 없으면 본문에 가장 많이 나온 이름 (글 주변의 다른 글 목록에 속지 않게)
+    best=ks=>{const t=ks.filter(k=>topF.includes(k[0]));return (t.length?t.sort((a,b)=>b[0].length-a[0].length):ks.filter(k=>flat.includes(k[0])).sort((a,b)=>count(b[0])-count(a[0])||b[0].length-a[0].length))[0]},lab=re=>{const m=text.match(new RegExp("(?:^|\\n)[^\\n가-힣a-z]*(?:"+re+")\\s*[:：]\\s*([^\\n]+)","i"));return m?m[1].replace(/#/g,"").trim():""};
   // 프로그램: 등록된 프로그램 → 줄임말 목록 → '프로그램:' 줄
   const shows=S.shows.map(s=>[norm(s.title),s.title]);
   for(const g of SHOW_WORDS){const own=S.shows.find(s=>g.includes(norm(s.title)));for(const w of g)if(w.length>=3||/^(나솔|놀토|냉부|놀뭐)$/.test(w))shows.push([w,own?own.title:g[g.length-1]])}
-  const sh=shows.filter(([k])=>k.length>=2&&flat.includes(k)).sort((a,b)=>b[0].length-a[0].length)[0];
+  const sh=best(shows.filter(([k])=>k.length>=2));
   r.show=sh?sh[1]:lab("프로그램|방송|드라마|예능").slice(0,80);
-  const eps=[...text.matchAll(/(\d{1,4})\s*(회|화|기)(?![가-힣]{2}원)/g)].filter(m=>m[2]!=="기"||/솔로/.test(r.show)).map(m=>m[1]+m[2]);
-  r.ep=[...new Set(eps)].slice(0,2).join(" ");
+  const epIn=x=>[...x.matchAll(/(\d{1,4})\s*(회|화|기)(?![가-힣]{2}원)/g)].filter(m=>m[2]!=="기"||/솔로/.test(r.show)).map(m=>m[1]+m[2]);
+  const eps=epIn(top).length?epIn(top):epIn(text);
+  r.ep=eps[0]?[eps[0],eps.find(x=>x.slice(-1)!==eps[0].slice(-1))].filter(Boolean).join(" "):"";
   // 인물: 등록된 인물 → '착용자:' 줄 → '○○○ 착용' 같은 말
-  const known=S.people.map(p=>p.name).filter(n=>norm(n).length>=2&&flat.includes(norm(n))).sort((a,b)=>norm(b).length-norm(a).length)[0];
-  r.person=known||lab("인물|출연자|착용자|모델|셀럽|연예인").split(/[,/(]/)[0].trim().slice(0,40);
-  if(!known&&!r.person&&/솔로/.test(r.show)){const m=text.match(/\d{1,3}\s*기\s+([가-힣]{2,3}?)(?=[이가은는의을를님도와]?(?:[\s,.!?'’"”]|$))/);if(m)r.person=m[1]}
-  if(!r.person){
-    const m=[...text.matchAll(/(?:^|[\s#\[(〈<'"‘“·])([가-힣]{2,4}?)(?:님)?(?:이|가)?\s+(?:[^\s\n]{1,10}\s+)?(?:유튜브|착용|입은|신은|든|멘|쓴|착장|패션|옷|사복|공항패션|공항룩|출근룩|코디|가방|신발|원피스|자켓|코트|패딩|니트|템|pick|픽)/gi)].map(x=>x[1]).filter(n=>!NOT_NAME.test(n)&&!SHOW_WORDS.some(g=>g.includes(n))&&!/(에서|까지|처럼|해요|어요)$/.test(n)&&!guessCat(n)&&!norm(r.show).includes(n));
-    r.person=m[0]||"";
-  }
+  const people=S.people.map(p=>[norm(p.name),p.name]).filter(k=>k[0].length>=2),inTop=people.filter(k=>topF.includes(k[0])).sort((a,b)=>b[0].length-a[0].length)[0];
+  const cast=x=>{const m=/솔로/.test(r.show)&&x.match(/\d{1,3}\s*기\s+([가-힣]{2,3}?)(?=[이가은는의을를님도와]?(?:[\s,.!?'’"”]|$))/);return m&&!NOT_NAME.test(m[1])?m[1]:""};
+  const wear=x=>[...x.matchAll(/(?:^|[\s#\[(〈<'"‘“·])([가-힣]{2,4}?)(?:님)?(?:이|가)?\s+(?:[^\s\n]{1,10}\s+)?(?:유튜브|착용|입은|신은|든|멘|쓴|착장|패션|옷|사복|공항패션|공항룩|출근룩|코디|가방|신발|원피스|자켓|코트|패딩|니트|템|pick|픽)/gi)].map(m=>m[1]).filter(n=>!NOT_NAME.test(n)&&!SHOW_WORDS.some(g=>g.includes(n))&&!/(에서|까지|처럼|해요|어요)$/.test(n)&&!guessCat(n)&&!norm(r.show).includes(n))[0]||"";
+  r.person=(inTop&&inTop[1])||cast(top)||lab("인물|출연자|착용자|모델|셀럽|연예인").split(/[,/(]/)[0].trim().slice(0,40)||wear(top)||cast(text)||(best(people)||[])[1]||wear(text);
   // 제품: 한 줄씩 읽어요
   const brands=brandList();let cur=null,head=""; // head: '옥순 가방'처럼 짧은 소제목에 적힌 종류
   const push=x=>{
@@ -727,7 +728,7 @@ function parsePost(raw){
     let body=cc?cl[2]:ac?al[2]:noPrice,cat=cc||ac||(emo?CAT_EMOJI[emo]:"");
     const br=body.match(/^[\[【(<〈]\s*([^\]】)>〉]{2,40})\s*[\]】)>〉]\s*(.{2,})$/);
     const base={price,url:urls[0]||"",cat};
-    if(br&&!S.shows.some(s=>norm(s.title)===norm(br[1]))&&!SHOW_WORDS.some(g=>g.includes(norm(br[1])))&&(findBrand(br[1],brands)||cat||price!==null||guessCat(br[2]))){push({...base,brand:br[1],name:br[2]});continue}
+    if(br&&!S.shows.some(s=>norm(s.title)===norm(br[1]))&&!SHOW_WORDS.some(g=>g.includes(norm(br[1])))&&(findBrand(br[1],brands)||cat||price!==null)&&!/^(전체|공지|이벤트|속보|단독|종합|포토|영상|화보|인터뷰|협찬|광고|정보|추천|필독|후기|리뷰|AD)$/i.test(br[1])){push({...base,brand:br[1],name:br[2]});continue}
     const b=findBrand(body,brands);
     if(b&&!(b.at>0&&(cc||ac)&&/^[@\w]/.test(body))){
       let name=body.slice(b.at+b.len).replace(/^\s*\([^)]*\)/,"").replace(/^(의|에서|사의)\s+/,"");
