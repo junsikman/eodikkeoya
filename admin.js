@@ -84,6 +84,7 @@
           <button type="button" class="ghost" id="iAddLink">구매처 추가</button>
         </fieldset>
         <label for="iImg">상품 이미지<input id="iImg" type="file" accept="image/*"></label>
+        <label for="iImgUrl" style="font-weight:500">또는 이미지 주소<input id="iImgUrl" type="url" inputmode="url" placeholder="쇼핑몰 상품 사진 주소(https://…)를 붙여 넣어도 돼요"></label>
         <div class="curimg" id="iCur" hidden></div>
         <p class="note rep-note" id="iRepNote" hidden>제보함의 제보로 등록 중이에요. 저장하면 그 제보는 제보함에서 자동으로 빠져요.</p>
         <label class="laff keep" style="font-weight:500"><input type="checkbox" id="iKeep"> 다음 아이템도 같은 프로그램·회차·인물로 (등록 후 상품 칸만 비워요)</label>
@@ -522,6 +523,10 @@ function autoShop(){
   s.value=n;s.dataset.auto=n;
 }
 $("#iUrl").addEventListener("input",autoShop);
+/* 불러오기가 막힌 쇼핑몰(무신사 등)은 상품 사진 주소를 직접 붙여 넣어요 */
+$("#iImgUrl").addEventListener("input",()=>{const u=$("#iImgUrl").value.trim();
+  if(okUrl(u)&&/^https:\/\//i.test(u)){fetchedImg=u;iImg=null;$("#iImg").value="";curImg("#iCur",u,"i")}
+  else if(!u&&fetchedImg&&!$("#iImg").value){fetchedImg=null;curImg("#iCur",editI?S.items.find(i=>i.id===editI)?.imageUrl:"","i")}});
 $("#iShop").addEventListener("input",()=>{$("#iShop").dataset.auto=""});
 $("#iUrl").addEventListener("paste",()=>setTimeout(()=>{
   let u=$("#iUrl").value.trim();
