@@ -61,5 +61,14 @@
   "poster_url": "https://zsguwckfbnglcwubmsor.supabase.co/storage/v1/object/public/images/mw4wgjao-lbfbvw.webp",
   "created_at": "2026-11-06T08:50:13.34253+00:00",
   "updated_at": "2026-11-06T08:50:13.34253+00:00"
+ },
+ {
+  "id": "9f4caea1-3a5d-465b-81e4-10174f3bcd7f",
+  "title": "쇼! 음악중심",
+  "platform": "MBC",
+  "ep": "'연애의 조건' 무대 (2026.11.28)",
+  "poster_url": "",
+  "created_at": "2026-12-20T15:12:04.867371+00:00",
+  "updated_at": "2026-12-20T15:12:04.867371+00:00"
  }
 ]
