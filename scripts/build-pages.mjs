@@ -25,6 +25,16 @@ const day = iso => { const d = new Date(iso); return isNaN(d) ? "" : d.toISOStri
 const httpUrl = u => typeof u === "string" && /^https?:\/\//i.test(u);
 const short = id => String(id).slice(0, 8);
 const CATS = { top: "상의", outer: "아우터", bottom: "하의", dress: "원피스", bag: "가방", hat: "모자", shoes: "신발", jewelry: "악세사리", beauty: "뷰티", food: "식품", interior: "인테리어", appliance: "전자제품" };
+// 사람들이 실제로 검색하는 말: "뷰티" 대신 "향수"·"립밤"처럼 상품명에서 알아낸 종류를 써요. 모르면 분류 이름을 그대로 써요.
+const KINDS = {
+  beauty: [[/향수|퍼퓸|코롱|뚜왈렛/, "향수"], [/립\s?(밤|케어|테라피|프로텍턴트|아이스)|에잇아워 크림 립|누드밤/, "립밤"], [/뷰티 바|비누/, "비누"], [/립스틱/, "립스틱"], [/선크림|선스틱|선세럼/, "선크림"], [/샴푸/, "샴푸"], [/클렌징/, "클렌징"], [/마스크|팩$/, "마스크팩"], [/핸드\s?크림/, "핸드크림"], [/치크|블러셔/, "블러셔"], [/쿠션/, "쿠션"], [/틴트/, "틴트"], [/앰플/, "앰플"], [/세럼/, "세럼"], [/크림/, "크림"]],
+  outer: [[/패딩|푸퍼|다운/, "패딩"], [/코트/, "코트"], [/가디건|cardigan/i, "가디건"], [/후드\s?집업/, "후드집업"], [/재킷|자켓|jacket/i, "자켓"], [/점퍼/, "점퍼"]],
+  bottom: [[/스커트|치마|skirt/i, "치마"], [/청바지|데님|jean/i, "청바지"], [/팬츠|바지|슬랙스|pants/i, "바지"]],
+  shoes: [[/부츠/, "부츠"], [/운동화|스니커|덩크/, "운동화"], [/로퍼/, "로퍼"], [/메리제인|구두|펌프스/, "구두"]],
+  jewelry: [[/선글라스/, "선글라스"], [/벨트/, "벨트"], [/목걸이/, "목걸이"], [/귀걸이|이어링/, "귀걸이"], [/반지/, "반지"], [/팔찌/, "팔찌"], [/시계|워치/, "시계"]],
+  food: [[/맛밤/, "맛밤"], [/칩|과자|스낵|쿠키/, "과자"]],
+};
+const kindOf = it => /선글라스/.test(it.name || "") ? "선글라스" : ((KINDS[it.cat] || []).find(([re]) => re.test(it.name || "")) || [])[1] || CATS[it.cat] || "";
 const VERIFY = { official: "동일 제품", similar: "비슷한 제품", guess: "확인 중" };
 const CAT_KW = { top: "상의·티셔츠·니트", outer: "아우터·자켓·코트", bottom: "하의·바지·치마", dress: "원피스", bag: "가방", hat: "모자", shoes: "신발·운동화", jewelry: "악세사리·주얼리", beauty: "뷰티·화장품", food: "식품·음식", interior: "인테리어·소품", appliance: "전자제품·가전" };
 const SHOPS = [[/^(naver\.me|brandconnect\.naver\.com)$/, "네이버 스마트스토어"], [/wconcept\.co\.kr$/, "W컨셉"], [/musinsa\.com$/, "무신사"], [/29cm\.co\.kr$/, "29CM"], [/coupang\.com$/, "쿠팡"], [/(smartstore|brand|shopping)\.naver\.com$/, "네이버"], [/zigzag\.kr$/, "지그재그"], [/a-bly\.com$/, "에이블리"], [/kream\.co\.kr$/, "KREAM"], [/ssg\.com$/, "SSG"], [/lotteon\.com$/, "롯데온"], [/hago\.kr$/, "하고"], [/wadiz\.kr$/, "와디즈"], [/11st\.co\.kr$/, "11번가"], [/gmarket\.co\.kr$/, "G마켓"], [/auction\.co\.kr$/, "옥션"], [/oliveyoung\.co\.kr$/, "올리브영"], [/kurly\.com$/, "컬리"], [/ohou\.se$/, "오늘의집"], [/hmall\.com$/, "현대Hmall"], [/gsshop\.com$/, "GS SHOP"], [/cjonstyle\.com$/, "CJ온스타일"], [/lfmall\.co\.kr$/, "LF몰"], [/ssfshop\.com$/, "SSF샵"], [/thehandsome\.com$/, "더한섬닷컴"], [/halfclub\.com$/, "하프클럽"]];
@@ -213,7 +223,7 @@ const SAME = {
 };
 function itemText(it) {
   const s = showOf(it.show_id), { links, priced, min, off } = buyInfo(it);
-  const cat = CATS[it.cat] || "아이템", ep = String(it.ep || "").trim(), full = `${it.brand} ${it.name}`.trim();
+  const cat = kindOf(it) || "아이템", ep = String(it.ep || "").trim(), full = `${it.brand} ${it.name}`.trim();
   const place = s.title ? [s.title, ep.length <= 16 ? ep : ""].filter(Boolean).join(" ") : it.platform && it.platform !== "기타" ? it.platform : "";
   const subject = FASHION.includes(it.cat)
     ? `${place ? place + "에서 " : ""}${it.person ? josa(it.person, "이", "가") + " " : ""}착용한 ${cat}`
@@ -255,7 +265,7 @@ function itemPage(it) {
   const scene = [s.title || it.platform, it.ep].filter(Boolean).join(" "); // 프로그램이 없으면 아이템의 플랫폼(행사·포토콜 등)
   const { links, priced, min, mainIsLowest, off } = buyInfo(it);
   // 사람들이 실제로 치는 말: "프로그램 인물 분류" (예: 언니네 산지직송3 염정아 모자)
-  const cat = CATS[it.cat] || "";
+  const cat = kindOf(it);
   const kw = [s.title, it.person, cat].filter(Boolean).join(" ");
   const title = `${kw} - ${it.brand} ${it.name} | 어디꺼야?`;
   const desc = `${[scene, it.person].filter(Boolean).join(" ")} ${cat} 정보: ${it.brand} ${it.name}.${min !== null ? ` ${priced.length > 1 ? "최저 " : ""}${won(min)}.` : ""}${links.length ? ` 구매처: ${[...new Set(links.map(l => l.shop))].join(", ")}.` : ""}`;

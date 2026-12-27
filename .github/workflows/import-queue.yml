@@ -1,0 +1,34 @@
+name: 아이템 자동 등록
+
+on:
+  push:
+    branches: [main]
+    paths: ["queue/*.json"] # 대기함에 새 파일이 올라오면 등록해요
+
+permissions:
+  contents: read
+
+concurrency:
+  group: import-queue
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: 이번에 새로 올라온 파일만 등록
+        run: |
+          git diff --name-only --diff-filter=A "$BEFORE" "$GITHUB_SHA" -- 'queue/*.json' > /tmp/files
+          cat /tmp/files
+          xargs -r node scripts/import-queue.mjs < /tmp/files
+        env:
+          BEFORE: ${{ github.event.before }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}

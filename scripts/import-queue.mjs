@@ -1,0 +1,62 @@
+// queue/ 폴더에 새로 올라온 파일의 아이템을 사이트에 등록해요. (.github/workflows/import-queue.yml이 실행)
+// 쓰는 법: node scripts/import-queue.mjs queue/파일.json ...   (DRY_RUN=1이면 검사만 하고 저장하지 않아요)
+import { readFile } from "node:fs/promises";
+
+const DRY = process.env.DRY_RUN === "1";
+const SUPABASE_URL = (process.env.SUPABASE_URL || "").replace(/\/+$/, "");
+const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+const AFF_ID = "A100709760"; // 내 링크프라이스 아이디. 다른 사람의 제휴 링크는 등록하지 않아요
+const CATS = ["top", "outer", "bottom", "dress", "bag", "hat", "shoes", "jewelry", "beauty", "food", "interior", "appliance"];
+const PLATS = ["Netflix", "TVING", "Wavve", "YouTube", "Disney+", "coupangplay", "KBS", "MBC", "SBS", "JTBC", "tvN", "Instagram", "공항패션", "출근룩", "행사·포토콜", "화보·광고", "기타"];
+const MAX = 10;
+const norm = s => String(s || "").toLowerCase().replace(/\s/g, "");
+
+export function check(x) {
+  const e = [], t = (k, min, max) => { const v = x[k] == null ? "" : x[k]; if (typeof v !== "string" || v.trim().length < min || v.trim().length > max) e.push(`${k} 길이`); return String(v).trim(); };
+  const d = { brand: t("brand", 1, 60), name: t("name", 1, 120), person: t("person", 1, 40), ep: t("ep", 0, 60), scene: t("scene", 1, 300), buy_shop: t("buy_shop", 1, 20), cat: x.cat, price: x.price, verify: x.verify, platform: x.platform || "기타", buy_url: String(x.buy_url || ""), image_url: String(x.image_url || "") };
+  if (!CATS.includes(d.cat)) e.push("cat");
+  if (!PLATS.includes(d.platform)) e.push("platform");
+  if (!["official", "similar"].includes(d.verify)) e.push("verify");
+  if (!Number.isInteger(d.price) || d.price < 100 || d.price > 100000000) e.push("price");
+  if (!/^https:\/\/[^\s"'<>]+$/.test(d.image_url)) e.push("image_url");
+  try {
+    const u = new URL(d.buy_url), tu = new URL(u.searchParams.get("tu") || "");
+    if (u.origin !== "https://click.linkprice.com" || u.pathname !== "/click.php" || u.searchParams.get("a") !== AFF_ID || !u.searchParams.get("m") || tu.protocol !== "https:") e.push("buy_url");
+  } catch { e.push("buy_url"); }
+  return { e, d };
+}
+
+async function db(path, init = {}) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { ...init, headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "application/json", Prefer: "return=representation", ...(init.headers || {}) } });
+  if (!res.ok) throw new Error(`수파베이스 ${res.status}: ${await res.text()}`);
+  return res.json();
+}
+
+const files = process.argv.slice(2).filter(f => /^queue\/[\w.-]+\.json$/.test(f));
+if (!files.length) { console.log("새로 등록할 파일이 없어요."); process.exit(0); }
+if (!DRY && (!SUPABASE_URL || !KEY)) { console.error("SUPABASE_URL 또는 SUPABASE_SERVICE_ROLE_KEY 비밀값이 없어요."); process.exit(1); }
+
+const have = DRY ? [] : await db("items?select=brand,name,person,buy_url");
+const people = DRY ? [] : await db("people?select=id,name,name_key");
+let ok = 0, skip = 0, bad = 0;
+for (const f of files) {
+  let list;
+  try { list = JSON.parse(await readFile(f, "utf8")); if (!Array.isArray(list)) throw new Error("목록이 아니에요"); }
+  catch (err) { bad++; console.error(`${f}: 읽지 못했어요 (${err.message})`); continue; }
+  if (list.length > MAX) { bad++; console.error(`${f}: ${MAX}개를 넘어서 등록하지 않아요`); continue; }
+  for (const x of list) {
+    const { e, d } = check(x || {}), label = `${d.person} · ${d.brand} ${d.name}`;
+    if (e.length) { bad++; console.error(`잘못된 항목, 건너뜀: ${label} (${e.join(", ")})`); continue; }
+    if (have.some(i => i.buy_url === d.buy_url && norm(i.person) === norm(d.person) || norm(i.person) === norm(d.person) && norm(i.brand + i.name) === norm(d.brand + d.name))) { skip++; console.log(`이미 있어요: ${label}`); continue; }
+    have.push(d);
+    if (DRY) { ok++; console.log(`검사 통과: ${label}`); continue; }
+    try {
+      let p = people.find(p => norm(p.name) === norm(d.person));
+      if (!p) { [p] = await db("people", { method: "POST", body: JSON.stringify({ name: d.person }) }); people.push(p); }
+      await db("items", { method: "POST", body: JSON.stringify({ ...d, person: p.name, person_id: p.id, show_id: null, buy_affiliate: true, links: [], updated_at: new Date().toISOString() }) });
+      ok++; console.log(`등록했어요: ${label}`);
+    } catch (err) { bad++; console.error(`등록하지 못했어요: ${label} (${err.message})`); }
+  }
+}
+console.log(`등록 ${ok}개 · 중복 ${skip}개 · 실패 ${bad}개`);
+if (bad) process.exitCode = 1;
