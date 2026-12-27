@@ -65,6 +65,16 @@ for (const f of files) {
       catch (err) { bad++; console.error(`고치지 못했어요: ${label} (${err.message})`); }
       continue;
     }
+    // 일반 링크로 올렸던 아이템을 내 제휴 링크로 바꿀 때 ("relink": 예전 구매 주소). 제휴 → 일반으로는 바꾸지 않아요
+    if (typeof x.relink === "string") {
+      if (!d.buy_affiliate) { bad++; console.error(`제휴 링크로만 바꿀 수 있어요: ${label}`); continue; }
+      if (DRY) { ok++; console.log(`링크 바꾸기 검사 통과: ${label}`); continue; }
+      const t = have.filter(i => i.id && i.buy_url === x.relink && norm(i.person) === norm(d.person));
+      if (t.length !== 1) { bad++; console.error(`바꿀 아이템을 하나로 정하지 못했어요: ${label} (${t.length}개)`); continue; }
+      try { await db(`items?id=eq.${t[0].id}`, { method: "PATCH", body: JSON.stringify({ buy_url: d.buy_url, buy_shop: d.buy_shop, buy_affiliate: true, price: d.price, updated_at: new Date().toISOString() }) }); ok++; console.log(`제휴 링크로 바꿨어요: ${label}`); }
+      catch (err) { bad++; console.error(`바꾸지 못했어요: ${label} (${err.message})`); }
+      continue;
+    }
     if (have.some(i => i.buy_url === d.buy_url && norm(i.person) === norm(d.person) || norm(i.person) === norm(d.person) && norm(i.brand + i.name) === norm(d.brand + d.name))) { skip++; console.log(`이미 있어요: ${label}`); continue; }
     have.push(d);
     if (DRY) { ok++; console.log(`검사 통과: ${label}`); continue; }

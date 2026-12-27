@@ -16,3 +16,5 @@ cat: top outer bottom dress bag hat shoes jewelry beauty food interior appliance
 ## 프로그램 연결
 
 항목에 `"show": "프로그램 제목"`을 넣으면 그 프로그램에 연결돼요. 처음 나온 제목이면 `platform` 값으로 프로그램을 새로 만들고, 이미 있으면 그대로 써요. 회차는 `ep`에 "3회"처럼 적어요.
+
+일반 링크(무신사·공식몰)로 올렸던 아이템을 내 제휴 링크로 바꿀 때는 `"relink": "예전 구매 주소"`를 넣어요. 나머지 칸도 모두 채우고, `buy_url`에는 새 제휴 링크를 적어요. 구매 주소·판매처·가격만 바뀌어요.
