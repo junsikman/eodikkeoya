@@ -43,7 +43,7 @@ const files = process.argv.slice(2).filter(f => /^queue\/[\w.-]+\.json$/.test(f)
 if (!files.length) { console.log("새로 등록할 파일이 없어요."); process.exit(0); }
 if (!DRY && (!SUPABASE_URL || !KEY)) { console.error("SUPABASE_URL 또는 SUPABASE_SERVICE_ROLE_KEY 비밀값이 없어요."); process.exit(1); }
 
-const have = DRY ? [] : await db("items?select=brand,name,person,buy_url");
+const have = DRY ? [] : await db("items?select=id,brand,name,person,buy_url");
 const people = DRY ? [] : await db("people?select=id,name,name_key");
 let ok = 0, skip = 0, bad = 0;
 for (const f of files) {
@@ -54,6 +54,15 @@ for (const f of files) {
   for (const x of list) {
     const { e, d } = check(x || {}), label = `${d.person} · ${d.brand} ${d.name}`;
     if (e.length) { bad++; console.error(`잘못된 항목, 건너뜀: ${label} (${e.join(", ")})`); continue; }
+    // 이미 올린 아이템의 사진·설명만 고칠 때 ("fix": true). 구매 링크와 인물이 똑같은 아이템 하나만 고쳐요
+    if (x.fix === true) {
+      if (DRY) { ok++; console.log(`고치기 검사 통과: ${label}`); continue; }
+      const t = have.filter(i => i.id && i.buy_url === d.buy_url && norm(i.person) === norm(d.person));
+      if (t.length !== 1) { bad++; console.error(`고칠 아이템을 하나로 정하지 못했어요: ${label} (${t.length}개)`); continue; }
+      try { await db(`items?id=eq.${t[0].id}`, { method: "PATCH", body: JSON.stringify({ image_url: d.image_url, scene: d.scene, updated_at: new Date().toISOString() }) }); ok++; console.log(`사진·설명을 고쳤어요: ${label}`); }
+      catch (err) { bad++; console.error(`고치지 못했어요: ${label} (${err.message})`); }
+      continue;
+    }
     if (have.some(i => i.buy_url === d.buy_url && norm(i.person) === norm(d.person) || norm(i.person) === norm(d.person) && norm(i.brand + i.name) === norm(d.brand + d.name))) { skip++; console.log(`이미 있어요: ${label}`); continue; }
     have.push(d);
     if (DRY) { ok++; console.log(`검사 통과: ${label}`); continue; }
