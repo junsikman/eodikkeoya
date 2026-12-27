@@ -9,3 +9,5 @@
 ```
 
 cat: top outer bottom dress bag hat shoes jewelry beauty food interior appliance
+
+제휴 쇼핑몰에 없는 제품은 `"buy_affiliate": false`를 넣고 공식몰·무신사 상품 주소를 그대로 적어요. 받는 판매처 목록은 `scripts/import-queue.mjs`의 `PLAIN_SHOPS`예요.

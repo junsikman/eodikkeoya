@@ -8,6 +8,8 @@ const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 const AFF_ID = "A100709760"; // 내 링크프라이스 아이디. 다른 사람의 제휴 링크는 등록하지 않아요
 const CATS = ["top", "outer", "bottom", "dress", "bag", "hat", "shoes", "jewelry", "beauty", "food", "interior", "appliance"];
 const PLATS = ["Netflix", "TVING", "Wavve", "YouTube", "Disney+", "coupangplay", "KBS", "MBC", "SBS", "JTBC", "tvN", "Instagram", "공항패션", "출근룩", "행사·포토콜", "화보·광고", "기타"];
+// 제휴가 아닌 일반 링크를 받아 주는 판매처 (공식몰·무신사 등). 새 공식몰은 확인한 뒤 여기에 추가해요
+const PLAIN_SHOPS = ["musinsa.com", "kream.co.kr", "thehandsome.com", "beyondcloset.com"];
 const MAX = 10;
 const norm = s => String(s || "").toLowerCase().replace(/\s/g, "");
 
@@ -19,9 +21,14 @@ export function check(x) {
   if (!["official", "similar"].includes(d.verify)) e.push("verify");
   if (!Number.isInteger(d.price) || d.price < 100 || d.price > 100000000) e.push("price");
   if (!/^https:\/\/[^\s"'<>]+$/.test(d.image_url)) e.push("image_url");
+  // 제휴 쇼핑몰에 없는 제품만 공식몰·무신사 같은 일반 링크로 올려요 ("buy_affiliate": false). 남의 제휴 링크나 줄인 주소는 받지 않아요
+  d.buy_affiliate = x.buy_affiliate !== false;
   try {
-    const u = new URL(d.buy_url), tu = new URL(u.searchParams.get("tu") || "");
-    if (u.origin !== "https://click.linkprice.com" || u.pathname !== "/click.php" || u.searchParams.get("a") !== AFF_ID || !u.searchParams.get("m") || tu.protocol !== "https:") e.push("buy_url");
+    const u = new URL(d.buy_url);
+    if (d.buy_affiliate) {
+      const tu = new URL(u.searchParams.get("tu") || "");
+      if (u.origin !== "https://click.linkprice.com" || u.pathname !== "/click.php" || u.searchParams.get("a") !== AFF_ID || !u.searchParams.get("m") || tu.protocol !== "https:") e.push("buy_url");
+    } else if (u.protocol !== "https:" || !PLAIN_SHOPS.some(h => u.hostname === h || u.hostname.endsWith("." + h)) || [...u.searchParams.keys()].some(k => /^(tu|a|aff.*|utm_.*|ref.*|partner.*)$/i.test(k))) e.push("buy_url");
   } catch { e.push("buy_url"); }
   return { e, d };
 }
@@ -53,7 +60,7 @@ for (const f of files) {
     try {
       let p = people.find(p => norm(p.name) === norm(d.person));
       if (!p) { [p] = await db("people", { method: "POST", body: JSON.stringify({ name: d.person }) }); people.push(p); }
-      await db("items", { method: "POST", body: JSON.stringify({ ...d, person: p.name, person_id: p.id, show_id: null, buy_affiliate: true, links: [], updated_at: new Date().toISOString() }) });
+      await db("items", { method: "POST", body: JSON.stringify({ ...d, person: p.name, person_id: p.id, show_id: null, links: [], updated_at: new Date().toISOString() }) });
       ok++; console.log(`등록했어요: ${label}`);
     } catch (err) { bad++; console.error(`등록하지 못했어요: ${label} (${err.message})`); }
   }
