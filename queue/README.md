@@ -11,3 +11,8 @@
 cat: top outer bottom dress bag hat shoes jewelry beauty food interior appliance
 
 제휴 쇼핑몰에 없는 제품은 `"buy_affiliate": false`를 넣고 공식몰·무신사 상품 주소를 그대로 적어요. 받는 판매처 목록은 `scripts/import-queue.mjs`의 `PLAIN_SHOPS`예요.
+
+
+## 프로그램 연결
+
+항목에 `"show": "프로그램 제목"`을 넣으면 그 프로그램에 연결돼요. 처음 나온 제목이면 `platform` 값으로 프로그램을 새로 만들고, 이미 있으면 그대로 써요. 회차는 `ep`에 "3회"처럼 적어요.

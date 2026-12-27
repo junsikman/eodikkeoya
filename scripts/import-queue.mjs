@@ -9,13 +9,14 @@ const AFF_ID = "A100709760"; // 내 링크프라이스 아이디. 다른 사람�
 const CATS = ["top", "outer", "bottom", "dress", "bag", "hat", "shoes", "jewelry", "beauty", "food", "interior", "appliance"];
 const PLATS = ["Netflix", "TVING", "Wavve", "YouTube", "Disney+", "coupangplay", "KBS", "MBC", "SBS", "JTBC", "tvN", "Instagram", "공항패션", "출근룩", "행사·포토콜", "화보·광고", "기타"];
 // 제휴가 아닌 일반 링크를 받아 주는 판매처 (공식몰·무신사 등). 새 공식몰은 확인한 뒤 여기에 추가해요
-const PLAIN_SHOPS = ["musinsa.com", "kream.co.kr", "thehandsome.com", "beyondcloset.com"];
+const PLAIN_SHOPS = ["musinsa.com", "kream.co.kr", "thehandsome.com", "beyondcloset.com", "cos.com", "insilence.co.kr", "avamhome.com", "fritur.co.kr", "siyazu.co.kr", "kr-stranger.com"];
 const MAX = 10;
 const norm = s => String(s || "").toLowerCase().replace(/\s/g, "");
 
 export function check(x) {
   const e = [], t = (k, min, max) => { const v = x[k] == null ? "" : x[k]; if (typeof v !== "string" || v.trim().length < min || v.trim().length > max) e.push(`${k} 길이`); return String(v).trim(); };
   const d = { brand: t("brand", 1, 60), name: t("name", 1, 120), person: t("person", 1, 40), ep: t("ep", 0, 60), scene: t("scene", 1, 300), buy_shop: t("buy_shop", 1, 20), cat: x.cat, price: x.price, verify: x.verify, platform: x.platform || "기타", buy_url: String(x.buy_url || ""), image_url: String(x.image_url || "") };
+  d.show = t("show", 0, 80); // 드라마·예능·유튜브 제목 (없으면 비워 둬요)
   if (!CATS.includes(d.cat)) e.push("cat");
   if (!PLATS.includes(d.platform)) e.push("platform");
   if (!["official", "similar"].includes(d.verify)) e.push("verify");
@@ -45,6 +46,7 @@ if (!DRY && (!SUPABASE_URL || !KEY)) { console.error("SUPABASE_URL 또는 SUPABA
 
 const have = DRY ? [] : await db("items?select=id,brand,name,person,buy_url");
 const people = DRY ? [] : await db("people?select=id,name,name_key");
+const shows = DRY ? [] : await db("shows?select=id,title,platform");
 let ok = 0, skip = 0, bad = 0;
 for (const f of files) {
   let list;
@@ -69,7 +71,12 @@ for (const f of files) {
     try {
       let p = people.find(p => norm(p.name) === norm(d.person));
       if (!p) { [p] = await db("people", { method: "POST", body: JSON.stringify({ name: d.person }) }); people.push(p); }
-      await db("items", { method: "POST", body: JSON.stringify({ ...d, person: p.name, person_id: p.id, show_id: null, links: [], updated_at: new Date().toISOString() }) });
+      // 프로그램이 있으면 찾아서 연결하고, 처음 나온 프로그램이면 새로 만들어요. 있던 프로그램은 고치지 않아요
+      const { show, ...item } = d;
+      let s = show ? shows.find(s => norm(s.title) === norm(show)) : null;
+      if (show && !s) { [s] = await db("shows", { method: "POST", body: JSON.stringify({ title: show, platform: d.platform }) }); shows.push(s); }
+      if (s) item.platform = null;
+      await db("items", { method: "POST", body: JSON.stringify({ ...item, person: p.name, person_id: p.id, show_id: s ? s.id : null, links: [], updated_at: new Date().toISOString() }) });
       ok++; console.log(`등록했어요: ${label}`);
     } catch (err) { bad++; console.error(`등록하지 못했어요: ${label} (${err.message})`); }
   }
