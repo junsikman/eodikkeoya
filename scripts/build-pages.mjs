@@ -27,6 +27,7 @@ const short = id => String(id).slice(0, 8);
 const CATS = { top: "상의", outer: "아우터", bottom: "하의", dress: "원피스", bag: "가방", hat: "모자", shoes: "신발", jewelry: "악세사리", beauty: "뷰티", food: "식품", interior: "인테리어", appliance: "전자제품" };
 // 사람들이 실제로 검색하는 말: "뷰티" 대신 "향수"·"립밤"처럼 상품명에서 알아낸 종류를 써요. 모르면 분류 이름을 그대로 써요.
 const KINDS = {
+  top: [[/티셔츠/, "티셔츠"], [/셔츠/, "셔츠"], [/블라우스/, "블라우스"], [/니트|스웨터/, "니트"], [/맨투맨|스웨트/, "맨투맨"], [/후드/, "후드티"]],
   beauty: [[/향수|퍼퓸|코롱|뚜왈렛/, "향수"], [/립\s?(밤|케어|테라피|프로텍턴트|아이스)|에잇아워 크림 립|누드밤/, "립밤"], [/뷰티 바|비누/, "비누"], [/립스틱/, "립스틱"], [/선크림|선스틱|선세럼/, "선크림"], [/샴푸/, "샴푸"], [/클렌징/, "클렌징"], [/마스크|팩$/, "마스크팩"], [/핸드\s?크림/, "핸드크림"], [/치크|블러셔/, "블러셔"], [/쿠션/, "쿠션"], [/틴트/, "틴트"], [/앰플/, "앰플"], [/세럼/, "세럼"], [/크림/, "크림"]],
   outer: [[/패딩|푸퍼|다운/, "패딩"], [/코트/, "코트"], [/가디건|cardigan/i, "가디건"], [/후드\s?집업/, "후드집업"], [/재킷|자켓|jacket/i, "자켓"], [/점퍼/, "점퍼"]],
   bottom: [[/스커트|치마|skirt/i, "치마"], [/청바지|데님|jean/i, "청바지"], [/팬츠|바지|슬랙스|pants/i, "바지"]],
@@ -35,6 +36,8 @@ const KINDS = {
   food: [[/맛밤/, "맛밤"], [/칩|과자|스낵|쿠키/, "과자"]],
 };
 const kindOf = it => /선글라스/.test(it.name || "") ? "선글라스" : ((KINDS[it.cat] || []).find(([re]) => re.test(it.name || "")) || [])[1] || CATS[it.cat] || "";
+// 검색어에 넣을 회차: "8회"·"8화"처럼 숫자 회차만 써요 (유튜브 영상 제목 같은 긴 말은 빼요)
+const epNo = it => (String(it.ep || "").trim().match(/^\d+\s*[회화]/) || [""])[0].replace(/\s+/g, "");
 const VERIFY = { official: "동일 제품", similar: "비슷한 제품", guess: "확인 중" };
 const CAT_KW = { top: "상의·티셔츠·니트", outer: "아우터·자켓·코트", bottom: "하의·바지·치마", dress: "원피스", bag: "가방", hat: "모자", shoes: "신발·운동화", jewelry: "악세사리·주얼리", beauty: "뷰티·화장품", food: "식품·음식", interior: "인테리어·소품", appliance: "전자제품·가전" };
 const SHOPS = [[/^(naver\.me|brandconnect\.naver\.com)$/, "네이버 스마트스토어"], [/wconcept\.co\.kr$/, "W컨셉"], [/musinsa\.com$/, "무신사"], [/29cm\.co\.kr$/, "29CM"], [/coupang\.com$/, "쿠팡"], [/(smartstore|brand|shopping)\.naver\.com$/, "네이버"], [/zigzag\.kr$/, "지그재그"], [/a-bly\.com$/, "에이블리"], [/kream\.co\.kr$/, "KREAM"], [/ssg\.com$/, "SSG"], [/lotteon\.com$/, "롯데온"], [/hago\.kr$/, "하고"], [/wadiz\.kr$/, "와디즈"], [/11st\.co\.kr$/, "11번가"], [/gmarket\.co\.kr$/, "G마켓"], [/auction\.co\.kr$/, "옥션"], [/oliveyoung\.co\.kr$/, "올리브영"], [/kurly\.com$/, "컬리"], [/ohou\.se$/, "오늘의집"], [/hmall\.com$/, "현대Hmall"], [/gsshop\.com$/, "GS SHOP"], [/cjonstyle\.com$/, "CJ온스타일"], [/lfmall\.co\.kr$/, "LF몰"], [/ssfshop\.com$/, "SSF샵"], [/thehandsome\.com$/, "더한섬닷컴"], [/halfclub\.com$/, "하프클럽"]];
@@ -247,7 +250,7 @@ function itemText(it) {
     shops.length && ["어디서 살 수 있어요?", `${shops.join(", ")}에서 살 수 있어요. 품절이거나 가격이 바뀌었을 수 있으니 판매처에서 확인해 주세요.`],
     ["방송에 나온 것과 똑같은 제품이에요?", SAME[it.verify] || SAME.guess],
   ].filter(Boolean);
-  return { cat, answer, qa, h1: `${[it.person, cat].filter(Boolean).join(" ")}, 어디 거?` };
+  return { cat, answer, qa, h1: `${[s.title && epNo(it) ? `${s.title} ${epNo(it)}` : "", it.person, cat].filter(Boolean).join(" ")}, 어디 거?` };
 }
 // 관련 아이템: 같은 인물 → 같은 프로그램 → 같은 분류 순서로, 겹치지 않게. 적으면 새 아이템으로 채워요.
 function related(it) {
@@ -266,7 +269,7 @@ function itemPage(it) {
   const { links, priced, min, mainIsLowest, off } = buyInfo(it);
   // 사람들이 실제로 치는 말: "프로그램 인물 분류" (예: 언니네 산지직송3 염정아 모자)
   const cat = kindOf(it);
-  const kw = [s.title, it.person, cat].filter(Boolean).join(" ");
+  const kw = [s.title, s.title && epNo(it), it.person, cat].filter(Boolean).join(" ");
   const title = `${kw} - ${it.brand} ${it.name} | 어디꺼야?`;
   const desc = `${[scene, it.person].filter(Boolean).join(" ")} ${cat} 정보: ${it.brand} ${it.name}.${min !== null ? ` ${priced.length > 1 ? "최저 " : ""}${won(min)}.` : ""}${links.length ? ` 구매처: ${[...new Set(links.map(l => l.shop))].join(", ")}.` : ""}`;
   const ld = {
