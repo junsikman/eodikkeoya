@@ -24,6 +24,15 @@
 
 `app.js`에 들어 있는 Supabase 키는 공개용(publishable) 키예요. 데이터 권한은 Supabase 보안 규칙(RLS)이 지켜요. service_role / secret 키는 절대 이 저장소에 넣지 마세요.
 
+## 네이버에 새 페이지 알리기 (IndexNow)
+
+사이트가 배포될 때마다 `scripts/indexnow.mjs`가 새로 생기거나 바뀐 페이지 주소만 네이버 IndexNow로 알려요. 처음 한 번은 사이트맵 전체를 보내요.
+
+- 결과는 Actions 탭 "사이트 배포"의 `indexnow` 작업에서 볼 수 있어요. 실패해도 배포는 그대로 되고, 못 보낸 주소는 다음 배포 때 다시 보내요.
+- 어디까지 알렸는지는 `indexnow-state` 브랜치의 `state.json`에 적혀요. 이 브랜치를 지우면 다음 배포 때 전체를 다시 보내요.
+- 가격 확인 날짜나 아이템 페이지 아래쪽 '다른 아이템' 목록만 바뀐 것은 알리지 않아요.
+- 알림은 수집 요청일 뿐이라, 실제 검색 노출은 네이버가 정해요.
+
 ## 착장 정보 자동 수집
 
 `.github/workflows/collect-finds.yml`이 매일 새벽 5시쯤 `scripts/collect-finds.mjs`를 실행해요.

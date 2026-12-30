@@ -33,6 +33,15 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: sb_publishable_sgNoVED5UXmYv85QtPZSlA_L8XzIpay # 공개 키(누구나 볼 수 있는 데이터만 읽어요)
+      - name: 네이버 IndexNow 준비 (키 파일, 페이지 지문)
+        continue-on-error: true
+        run: node scripts/indexnow.mjs prepare _site /tmp/pages.json
+      - uses: actions/upload-artifact@v5
+        continue-on-error: true
+        with:
+          name: indexnow-pages
+          path: /tmp/pages.json
+          retention-days: 1
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
@@ -46,3 +55,42 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  # 배포가 끝난 뒤, 새로 생기거나 바뀐 페이지 주소만 네이버에 알려요. 실패해도 배포는 그대로예요.
+  # 어디까지 알렸는지는 indexnow-state 브랜치의 state.json에 적어 둬요. (지우면 다음 배포 때 전체를 다시 보내요)
+  indexnow:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v5
+        with:
+          name: indexnow-pages
+          path: /tmp/indexnow
+      - name: 지난번에 알린 기록 가져오기
+        run: |
+          # 브랜치가 없을 때(2)만 '처음'으로 봐요. 다른 오류면 멈춰서 전체를 다시 보내지 않게 해요.
+          code=0; git ls-remote --exit-code --heads origin indexnow-state || code=$?
+          if [ "$code" = 0 ]; then
+            git fetch --depth=1 origin indexnow-state
+            git show FETCH_HEAD:state.json > /tmp/indexnow/state.json
+          elif [ "$code" != 2 ]; then exit "$code"; fi
+      - name: 네이버에 알리기
+        run: node scripts/indexnow.mjs send /tmp/indexnow/pages.json /tmp/indexnow/state.json
+      - name: 알린 기록 저장
+        run: |
+          [ -f /tmp/indexnow/state.json ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          blob=$(git hash-object -w /tmp/indexnow/state.json)
+          tree=$(printf '100644 blob %s\tstate.json\n' "$blob" | git mktree)
+          if [ "$tree" = "$(git rev-parse -q --verify 'FETCH_HEAD^{tree}')" ]; then echo "바뀐 기록이 없어요"; exit 0; fi
+          commit=$(git commit-tree "$tree" -m "네이버 IndexNow에 알린 기록 $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M')")
+          git push --force origin "$commit:refs/heads/indexnow-state"
