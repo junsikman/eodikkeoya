@@ -57,17 +57,17 @@
   "id": "0d3a9e62-f266-48b0-91a1-e7de5f4753d1",
   "title": "틈만나면",
   "platform": "SBS",
-  "ep": "64회",
+  "ep": "73회",
   "poster_url": "https://zsguwckfbnglcwubmsor.supabase.co/storage/v1/object/public/images/mw4wgjao-lbfbvw.webp",
   "created_at": "2026-11-06T08:50:13.34253+00:00",
-  "updated_at": "2026-11-06T08:50:13.34253+00:00"
+  "updated_at": "2026-12-30T14:29:10.719+00:00"
  },
  {
   "id": "9f4caea1-3a5d-465b-81e4-10174f3bcd7f",
   "title": "쇼! 음악중심",
   "platform": "MBC",
   "ep": "'연애의 조건' 무대 (2026.11.28)",
-  "poster_url": "",
+  "poster_url": "https://zsguwckfbnglcwubmsor.supabase.co/storage/v1/object/public/images/myabm6fe-7dieun.webp",
   "created_at": "2026-12-20T15:12:04.867371+00:00",
   "updated_at": "2026-12-20T15:12:04.867371+00:00"
  },
@@ -75,17 +75,17 @@
   "id": "3185aecc-1439-4087-9957-4647fbde4bf8",
   "title": "굿파트너2",
   "platform": "SBS",
-  "ep": "",
-  "poster_url": "",
+  "ep": "12회",
+  "poster_url": "https://zsguwckfbnglcwubmsor.supabase.co/storage/v1/object/public/images/myabg86e-wj8q6r.webp",
   "created_at": "2026-12-27T17:22:46.720569+00:00",
-  "updated_at": "2026-12-27T17:22:46.720569+00:00"
+  "updated_at": "2026-12-30T21:06:23.216+00:00"
  },
  {
   "id": "61a0fa19-34a9-45de-a55b-e5fbf32df9bd",
   "title": "내일도 출근!",
   "platform": "tvN",
   "ep": "1회",
-  "poster_url": "",
+  "poster_url": "https://zsguwckfbnglcwubmsor.supabase.co/storage/v1/object/public/images/myabm5y2-8xna5n.webp",
   "created_at": "2026-12-27T17:22:48.964373+00:00",
   "updated_at": "2026-12-27T21:01:50.011+00:00"
  },
@@ -94,7 +94,7 @@
   "title": "제이키아웃",
   "platform": "YouTube",
   "ep": "",
-  "poster_url": "",
+  "poster_url": "https://zsguwckfbnglcwubmsor.supabase.co/storage/v1/object/public/images/myabm5hk-2ir01o.webp",
   "created_at": "2026-12-27T17:22:49.874741+00:00",
   "updated_at": "2026-12-27T17:22:49.874741+00:00"
  },
@@ -103,7 +103,7 @@
   "title": "안녕하세요원이입니다잘부탁드립니다",
   "platform": "YouTube",
   "ep": "",
-  "poster_url": "",
+  "poster_url": "https://zsguwckfbnglcwubmsor.supabase.co/storage/v1/object/public/images/myabm50f-8bha8y.webp",
   "created_at": "2026-12-27T17:22:51.451241+00:00",
   "updated_at": "2026-12-27T17:22:51.451241+00:00"
  },
@@ -112,7 +112,7 @@
   "title": "신입사원 강회장",
   "platform": "JTBC",
   "ep": "4회",
-  "poster_url": "",
+  "poster_url": "https://zsguwckfbnglcwubmsor.supabase.co/storage/v1/object/public/images/myabgvbw-2i6e3w.webp",
   "created_at": "2026-12-27T21:01:55.334543+00:00",
   "updated_at": "2026-12-27T21:01:55.334543+00:00"
  },
@@ -121,7 +121,7 @@
   "title": "너 말고 다른 연애",
   "platform": "KBS",
   "ep": "1회",
-  "poster_url": "",
+  "poster_url": "https://zsguwckfbnglcwubmsor.supabase.co/storage/v1/object/public/images/myabh5lf-ewdv25.webp",
   "created_at": "2026-12-27T21:01:58.268855+00:00",
   "updated_at": "2026-12-27T21:01:58.268855+00:00"
  },
@@ -130,7 +130,7 @@
   "title": "류혜영레몬과밀치회",
   "platform": "YouTube",
   "ep": "남대문 시장 쇼핑하는 이유 직접 가봤습니다",
-  "poster_url": "",
+  "poster_url": "https://zsguwckfbnglcwubmsor.supabase.co/storage/v1/object/public/images/myabm4j9-z1vtrp.webp",
   "created_at": "2026-12-27T21:02:01.293949+00:00",
   "updated_at": "2026-12-27T21:02:01.293949+00:00"
  },
@@ -139,7 +139,7 @@
   "title": "이해리해리",
   "platform": "YouTube",
   "ep": "향수 대신 쓰는 생활밀착형 향 추천",
-  "poster_url": "",
+  "poster_url": "https://zsguwckfbnglcwubmsor.supabase.co/storage/v1/object/public/images/myabm3rz-8wy0u2.webp",
   "created_at": "2026-12-27T22:01:16.545776+00:00",
   "updated_at": "2026-12-27T22:01:40.141+00:00"
  },
@@ -148,8 +148,296 @@
   "title": "유리하다",
   "platform": "YouTube",
   "ep": "2026 최애템 모음",
-  "poster_url": "",
+  "poster_url": "https://zsguwckfbnglcwubmsor.supabase.co/storage/v1/object/public/images/myabm2j9-fodq16.webp",
   "created_at": "2026-12-27T22:01:54.73294+00:00",
-  "updated_at": "2026-12-27T22:01:58.452+00:00"
+  "updated_at": "2026-12-30T14:29:06.833+00:00"
+ },
+ {
+  "id": "5e0388a0-4a6b-4ba1-9eee-0ba6f9122dc6",
+  "title": "Marie Claire Korea",
+  "platform": "YouTube",
+  "ep": "MY 10 FAVORITES",
+  "poster_url": "https://zsguwckfbnglcwubmsor.supabase.co/storage/v1/object/public/images/myabm0t1-8k12ix.webp",
+  "created_at": "2026-12-30T14:28:16.924499+00:00",
+  "updated_at": "2026-12-30T14:35:47.528+00:00"
+ },
+ {
+  "id": "d9b2a1f6-d240-4050-b4cf-7907c041b334",
+  "title": "김나영의 nofilterTV",
+  "platform": "YouTube",
+  "ep": "요즘 꽂힌 확신의 겨울템",
+  "poster_url": "https://zsguwckfbnglcwubmsor.supabase.co/storage/v1/object/public/images/myabm3ai-07b4fp.webp",
+  "created_at": "2026-12-30T14:29:03.869836+00:00",
+  "updated_at": "2026-12-30T14:29:04.22+00:00"
+ },
+ {
+  "id": "caf2b743-bf66-40f5-abda-c9a26786fcee",
+  "title": "NMIXX",
+  "platform": "YouTube",
+  "ep": "메-리마인드 엔믹스마스",
+  "poster_url": "https://zsguwckfbnglcwubmsor.supabase.co/storage/v1/object/public/images/myabm21n-hl6pk3.webp",
+  "created_at": "2026-12-30T14:29:31.695678+00:00",
+  "updated_at": "2026-12-30T14:29:31.695678+00:00"
+ },
+ {
+  "id": "7ae26ce6-6c08-42aa-a37e-94a1c2f6b238",
+  "title": "CRAVITY",
+  "platform": "YouTube",
+  "ep": "별도 따줄게",
+  "poster_url": "https://zsguwckfbnglcwubmsor.supabase.co/storage/v1/object/public/images/myabm1ao-vyszss.webp",
+  "created_at": "2026-12-30T14:29:33.013252+00:00",
+  "updated_at": "2026-12-30T14:29:33.013252+00:00"
+ },
+ {
+  "id": "5e7b9472-12ce-47db-8d48-e51251e28fd5",
+  "title": "VOGUE KOREA",
+  "platform": "YouTube",
+  "ep": "",
+  "poster_url": "https://zsguwckfbnglcwubmsor.supabase.co/storage/v1/object/public/images/myabm027-22b46e.webp",
+  "created_at": "2026-12-30T15:21:42.440911+00:00",
+  "updated_at": "2026-12-30T15:21:42.440911+00:00"
+ },
+ {
+  "id": "4e4d010e-96cf-48fb-b408-159ee8eb1da3",
+  "title": "걍밍경",
+  "platform": "YouTube",
+  "ep": "",
+  "poster_url": "https://zsguwckfbnglcwubmsor.supabase.co/storage/v1/object/public/images/myablzkn-zk75fz.webp",
+  "created_at": "2026-12-30T15:21:54.980065+00:00",
+  "updated_at": "2026-12-30T15:21:54.980065+00:00"
+ },
+ {
+  "id": "604fb215-04b7-4e0a-826a-cda6b98aa74c",
+  "title": "문채원 Moon chaewon",
+  "platform": "YouTube",
+  "ep": "",
+  "poster_url": "https://zsguwckfbnglcwubmsor.supabase.co/storage/v1/object/public/images/myablz3m-0uzxah.webp",
+  "created_at": "2026-12-30T15:21:56.994657+00:00",
+  "updated_at": "2026-12-30T15:21:56.994657+00:00"
+ },
+ {
+  "id": "b67f8093-5cb9-406b-874b-59ca46681473",
+  "title": "RISABAE",
+  "platform": "YouTube",
+  "ep": "",
+  "poster_url": "https://zsguwckfbnglcwubmsor.supabase.co/storage/v1/object/public/images/myablycd-fna9up.webp",
+  "created_at": "2026-12-30T15:21:58.984129+00:00",
+  "updated_at": "2026-12-30T15:21:58.984129+00:00"
+ },
+ {
+  "id": "b10deff3-a242-4dd3-abb4-4f25da38f32a",
+  "title": "일일칠 - 117",
+  "platform": "YouTube",
+  "ep": "성찬의 에터뷰",
+  "poster_url": "https://zsguwckfbnglcwubmsor.supabase.co/storage/v1/object/public/images/myablxl0-k3dtxp.webp",
+  "created_at": "2026-12-30T15:22:02.277412+00:00",
+  "updated_at": "2026-12-30T15:22:02.277412+00:00"
+ },
+ {
+  "id": "affc0e7c-0906-4ab7-9206-7315fff55443",
+  "title": "안소희",
+  "platform": "YouTube",
+  "ep": "",
+  "poster_url": "https://zsguwckfbnglcwubmsor.supabase.co/storage/v1/object/public/images/myablwtw-hsfytt.webp",
+  "created_at": "2026-12-30T15:22:04.119759+00:00",
+  "updated_at": "2026-12-30T15:22:04.119759+00:00"
+ },
+ {
+  "id": "89cbe884-d367-4e00-9a97-6c944ad40f2c",
+  "title": "지켜츄 Chuu Can Do It",
+  "platform": "YouTube",
+  "ep": "지켜츄 다이어트 간식",
+  "poster_url": "https://zsguwckfbnglcwubmsor.supabase.co/storage/v1/object/public/images/myablw2x-xirn5x.webp",
+  "created_at": "2026-12-30T15:22:06.357531+00:00",
+  "updated_at": "2026-12-30T15:22:06.357531+00:00"
+ },
+ {
+  "id": "4acd2346-cf83-416d-b820-815d2b5e60cd",
+  "title": "개과천선 서인영",
+  "platform": "YouTube",
+  "ep": "",
+  "poster_url": "https://zsguwckfbnglcwubmsor.supabase.co/storage/v1/object/public/images/myablvbp-oq3dq4.webp",
+  "created_at": "2026-12-30T15:22:08.157169+00:00",
+  "updated_at": "2026-12-30T15:22:08.157169+00:00"
+ },
+ {
+  "id": "278ad9e3-dd40-4733-bf99-bd0553d161df",
+  "title": "tvN Joy",
+  "platform": "YouTube",
+  "ep": "",
+  "poster_url": "https://zsguwckfbnglcwubmsor.supabase.co/storage/v1/object/public/images/myablu9d-8xf6bz.webp",
+  "created_at": "2026-12-30T15:22:11.739232+00:00",
+  "updated_at": "2026-12-30T15:22:11.739232+00:00"
+ },
+ {
+  "id": "1e1978da-9551-49f1-8423-fde80a800386",
+  "title": "엄지원 Umjeewon",
+  "platform": "YouTube",
+  "ep": "",
+  "poster_url": "https://zsguwckfbnglcwubmsor.supabase.co/storage/v1/object/public/images/myabltig-x0rg9z.webp",
+  "created_at": "2026-12-30T15:22:13.421519+00:00",
+  "updated_at": "2026-12-30T15:22:13.421519+00:00"
+ },
+ {
+  "id": "8bb2c12e-ac3c-45db-a36b-6cd69d94ec45",
+  "title": "IMOS 전소미",
+  "platform": "YouTube",
+  "ep": "전소미 유튜브 향수 컬렉션",
+  "poster_url": "https://zsguwckfbnglcwubmsor.supabase.co/storage/v1/object/public/images/myablsro-j8z8yy.webp",
+  "created_at": "2026-12-30T15:22:15.23246+00:00",
+  "updated_at": "2026-12-30T15:22:15.23246+00:00"
+ },
+ {
+  "id": "4f6c311c-4cf5-4c52-a778-2ccb7a968055",
+  "title": "COSMOPOLITAN Korea",
+  "platform": "YouTube",
+  "ep": "",
+  "poster_url": "https://zsguwckfbnglcwubmsor.supabase.co/storage/v1/object/public/images/myabls05-14o04g.webp",
+  "created_at": "2026-12-30T15:22:17.368859+00:00",
+  "updated_at": "2026-12-30T15:22:17.368859+00:00"
+ },
+ {
+  "id": "fb1009d9-b3f6-40f2-bef9-b838c106d3e2",
+  "title": "W KOREA",
+  "platform": "YouTube",
+  "ep": "",
+  "poster_url": "https://zsguwckfbnglcwubmsor.supabase.co/storage/v1/object/public/images/myablr9c-vakqq2.webp",
+  "created_at": "2026-12-30T15:22:19.155286+00:00",
+  "updated_at": "2026-12-30T15:22:19.155286+00:00"
+ },
+ {
+  "id": "683f9900-54c4-4c84-b2a3-f37b2d5a45c0",
+  "title": "LE SSERAFIM",
+  "platform": "YouTube",
+  "ep": "",
+  "poster_url": "https://zsguwckfbnglcwubmsor.supabase.co/storage/v1/object/public/images/myablqi3-c8n5ss.webp",
+  "created_at": "2026-12-30T15:22:20.896213+00:00",
+  "updated_at": "2026-12-30T15:22:20.896213+00:00"
+ },
+ {
+  "id": "19a864c6-4324-4ea0-a1bc-b8dfd36d576d",
+  "title": "ELLE KOREA",
+  "platform": "YouTube",
+  "ep": "",
+  "poster_url": "https://zsguwckfbnglcwubmsor.supabase.co/storage/v1/object/public/images/myablpqt-vqx5pr.webp",
+  "created_at": "2026-12-30T15:22:22.663239+00:00",
+  "updated_at": "2026-12-30T15:22:22.663239+00:00"
+ },
+ {
+  "id": "8cea82ef-71b8-414f-a9e1-8026705fa667",
+  "title": "부글부글",
+  "platform": "YouTube",
+  "ep": "",
+  "poster_url": "https://zsguwckfbnglcwubmsor.supabase.co/storage/v1/object/public/images/myabloow-cnawyq.webp",
+  "created_at": "2026-12-30T15:22:24.605796+00:00",
+  "updated_at": "2026-12-30T15:22:24.605796+00:00"
+ },
+ {
+  "id": "2fa4b770-fb47-484a-b0ab-17f1bdb2b0e1",
+  "title": "인스타그램",
+  "platform": "Instagram",
+  "ep": "12월 인스타그램 사진",
+  "poster_url": "https://zsguwckfbnglcwubmsor.supabase.co/storage/v1/object/public/images/myaax9c3-fed5pc.webp",
+  "created_at": "2026-12-30T15:25:34.304133+00:00",
+  "updated_at": "2026-12-30T15:25:34.304133+00:00"
+ },
+ {
+  "id": "88377b41-8b59-4c1d-ba82-8d5c985b20f2",
+  "title": "공항패션",
+  "platform": "공항패션",
+  "ep": "AAA 참석차 대만 출국 (12월 3일)",
+  "poster_url": "https://zsguwckfbnglcwubmsor.supabase.co/storage/v1/object/public/images/myaaxdpn-57m33w.webp",
+  "created_at": "2026-12-30T15:26:10.992093+00:00",
+  "updated_at": "2026-12-30T15:26:10.992093+00:00"
+ },
+ {
+  "id": "19499a22-54f6-4966-be72-f5996f0351a4",
+  "title": "행사·포토콜",
+  "platform": "행사·포토콜",
+  "ep": "미사모 뮤직뱅크 일본 공연 리허설",
+  "poster_url": "https://zsguwckfbnglcwubmsor.supabase.co/storage/v1/object/public/images/myaaxfjy-0qe9r1.webp",
+  "created_at": "2026-12-30T15:26:22.872682+00:00",
+  "updated_at": "2026-12-30T15:26:22.872682+00:00"
+ },
+ {
+  "id": "8256bd0b-ffe0-4207-9b1f-de69cbc91837",
+  "title": "화보·광고",
+  "platform": "화보·광고",
+  "ep": "브랜드 화보",
+  "poster_url": "https://zsguwckfbnglcwubmsor.supabase.co/storage/v1/object/public/images/myaaxbwn-t8cj6n.webp",
+  "created_at": "2026-12-30T15:26:26.747071+00:00",
+  "updated_at": "2026-12-30T15:26:26.747071+00:00"
+ },
+ {
+  "id": "f4cb9e75-7b00-4680-8123-64cb1394ca55",
+  "title": "위버스",
+  "platform": "기타",
+  "ep": "12월 30일 위버스 사진",
+  "poster_url": "https://zsguwckfbnglcwubmsor.supabase.co/storage/v1/object/public/images/myaaxj5f-v6rhej.webp",
+  "created_at": "2026-12-30T15:36:00.996444+00:00",
+  "updated_at": "2026-12-30T15:36:00.996444+00:00"
+ },
+ {
+  "id": "6eae5fd2-9dd2-42a1-963f-8ef7cc2472a4",
+  "title": "브랜드 소개",
+  "platform": "기타",
+  "ep": "",
+  "poster_url": "https://zsguwckfbnglcwubmsor.supabase.co/storage/v1/object/public/images/myaaxhdx-7uua8x.webp",
+  "created_at": "2026-12-30T15:36:01.886538+00:00",
+  "updated_at": "2026-12-30T15:36:01.886538+00:00"
+ },
+ {
+  "id": "361b16ba-ba04-41db-9cc1-dfa3e52ff552",
+  "title": "킬러들의 쇼핑몰 시즌2",
+  "platform": "Disney+",
+  "ep": "",
+  "poster_url": "",
+  "created_at": "2026-12-30T16:06:08.068398+00:00",
+  "updated_at": "2026-12-30T16:06:08.068398+00:00"
+ },
+ {
+  "id": "4fda2834-7b30-42db-9ac1-5d5fd8299cc1",
+  "title": "나인 투 식스",
+  "platform": "SBS",
+  "ep": "6회",
+  "poster_url": "",
+  "created_at": "2026-12-30T21:06:24.69599+00:00",
+  "updated_at": "2026-12-30T21:06:27.809+00:00"
+ },
+ {
+  "id": "18e249dd-944f-4e9b-b990-983aeb518308",
+  "title": "기프트",
+  "platform": "tvN",
+  "ep": "4회",
+  "poster_url": "",
+  "created_at": "2026-12-30T21:06:29.309672+00:00",
+  "updated_at": "2026-12-30T21:06:29.309672+00:00"
+ },
+ {
+  "id": "f3094366-66ce-44d2-a2b0-2ed899b755b8",
+  "title": "사랑이 온다",
+  "platform": "KBS",
+  "ep": "41회",
+  "poster_url": "",
+  "created_at": "2026-12-30T21:06:48.525104+00:00",
+  "updated_at": "2026-12-30T21:06:52.665+00:00"
+ },
+ {
+  "id": "c85cbe79-97be-4644-9e9e-4b01af7e0342",
+  "title": "가족관계증명서",
+  "platform": "MBC",
+  "ep": "102회",
+  "poster_url": "",
+  "created_at": "2026-12-30T21:06:54.12832+00:00",
+  "updated_at": "2026-12-30T21:06:56.057+00:00"
+ },
+ {
+  "id": "18af69c1-b6f1-49af-834b-34ff201a1f08",
+  "title": "욕망의 덫",
+  "platform": "KBS",
+  "ep": "79회",
+  "poster_url": "",
+  "created_at": "2026-12-30T21:06:57.518585+00:00",
+  "updated_at": "2026-12-30T21:06:57.518585+00:00"
  }
 ]
