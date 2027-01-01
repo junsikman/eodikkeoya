@@ -9,7 +9,7 @@ const AFF_ID = "A100709760"; // 내 링크프라이스 아이디. 다른 사람�
 const CATS = ["top", "outer", "bottom", "dress", "bag", "hat", "shoes", "jewelry", "beauty", "food", "interior", "appliance"];
 const PLATS = ["Netflix", "TVING", "Wavve", "YouTube", "Disney+", "coupangplay", "KBS", "MBC", "SBS", "JTBC", "tvN", "Instagram", "공항패션", "출근룩", "행사·포토콜", "화보·광고", "기타"];
 // 제휴가 아닌 일반 링크를 받아 주는 판매처 (공식몰·무신사 등). 새 공식몰은 확인한 뒤 여기에 추가해요
-const PLAIN_SHOPS = ["musinsa.com", "kream.co.kr", "thehandsome.com", "beyondcloset.com", "cos.com", "insilence.co.kr", "avamhome.com", "fritur.co.kr", "siyazu.co.kr", "kr-stranger.com"];
+const PLAIN_SHOPS = ["musinsa.com", "kream.co.kr", "thehandsome.com", "beyondcloset.com", "cos.com", "insilence.co.kr", "avamhome.com", "fritur.co.kr", "siyazu.co.kr", "kr-stranger.com", "hanavo.kr"];
 const MAX = 10;
 const norm = s => String(s || "").toLowerCase().replace(/\s/g, "");
 
